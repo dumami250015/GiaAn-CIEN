@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  /* 1. Surfaces & Backgrounds - Warm Clinical Sanctuary */
+  --color-bg-canvas: #FAF8F5;
+  --color-bg-subtle: #F2ECE4;
+  --color-bg-card: #FFFFFF;
+  --color-bg-dark: #132A2E;
+
+  /* 2. Brand Colors - GIA AN x CIEN (VLU Khoa Điều Dưỡng) */
+  --color-brand-primary: #0F6E66;
+  --color-brand-primary-hover: #0B544E;
+  --color-brand-primary-soft: #E6F4F2;
+  --color-brand-accent: #C85A32;
+  --color-brand-accent-soft: #FDF0EA;
+  --color-vlu-crimson: #A61C3C;
+
+  /* 3. Priority System P1 - P2 - P3 */
+  --color-p1-fg: #C53030;
+  --color-p1-bg: #FFF0F0;
+  --color-p1-border: #F8B4B4;
+
+  --color-p2-fg: #B76E12;
+  --color-p2-bg: #FEF7EC;
+  --color-p2-border: #F6D59E;
+
+  --color-p3-fg: #18795B;
+  --color-p3-bg: #ECF8F4;
+  --color-p3-border: #A4DFCE;
+
+  /* 4. Typography & Borders (WCAG AAA/AA+) */
+  --color-ink-primary: #18222F;
+  --color-ink-secondary: #435060;
+  --color-ink-muted: #687588;
+  --color-border-warm: #E6DFD5;
+
+  /* 5. Fonts */
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  background-color: var(--color-bg-canvas);
+  color: var(--color-ink-primary);
+}
+
+/* Chế độ chữ lớn dễ đọc cho Ông Bà (Senior Accessibility Mode) */
+html[data-text-scale="senior"] {
+  font-size: 18.5px;
+  line-height: 1.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg-canvas);
+  color: var(--color-ink-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle warm card elevation */
+.shadow-warm-sm {
+  box-shadow: 0 10px 28px -12px rgba(24, 34, 47, 0.06);
+}
+
+.shadow-warm-md {
+  box-shadow: 0 18px 42px -14px rgba(19, 42, 46, 0.11);
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
