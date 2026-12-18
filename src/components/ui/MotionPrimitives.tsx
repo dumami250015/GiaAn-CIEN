@@ -17,7 +17,7 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  yOffset = 18,
+  yOffset = 14,
 }: RevealProps) {
   const prefersReduced = useReducedMotion();
   const [isSenior, setIsSenior] = useState(false);
@@ -43,7 +43,7 @@ export function Reveal({
       initial={{ opacity: 0, y: skipSlide ? 0 : yOffset }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: skipSlide ? 0.2 : 0.42, delay, ease: CALM_EASE }}
+      transition={{ duration: skipSlide ? 0.2 : 0.5, delay, ease: CALM_EASE }}
       className={className}
     >
       {children}
@@ -109,63 +109,36 @@ export function AnimatedCounter({
 }
 
 interface SectionHeadingProps {
-  eyebrow: string;
-  chapterBadge?: string;
+  eyebrow?: string;
   title: string;
   description?: string;
-  align?: "left" | "center";
   dark?: boolean;
+  className?: string;
 }
 
 export function SectionHeading({
   eyebrow,
-  chapterBadge,
   title,
   description,
-  align = "left",
   dark = false,
+  className,
 }: SectionHeadingProps) {
   return (
-    <Reveal
-      className={cn(
-        "max-w-3xl",
-        align === "center" && "mx-auto text-center",
-        "mb-12 lg:mb-14"
-      )}
-    >
-      <div
-        className={cn(
-          "flex flex-wrap items-center gap-2.5 mb-3.5",
-          align === "center" && "justify-center"
-        )}
-      >
-        {chapterBadge && (
-          <span
-            className={cn(
-              "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase",
-              dark
-                ? "bg-white/15 text-[#A4DFCE]"
-                : "bg-brand-accent-soft text-brand-accent border border-brand-accent/20"
-            )}
-          >
-            {chapterBadge}
-          </span>
-        )}
-        <span
+    <Reveal className={cn("max-w-3xl text-left", className)}>
+      {eyebrow && (
+        <p
           className={cn(
-            "inline-flex items-center rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide uppercase",
-            dark
-              ? "bg-[#0F6E66]/40 text-white border border-white/15"
-              : "bg-brand-primary-soft text-brand-primary border border-brand-primary/20"
+            "mb-3.5 text-xs font-medium uppercase tracking-[0.18em]",
+            dark ? "text-bg-canvas/60" : "text-ink-muted"
           )}
         >
           {eyebrow}
-        </span>
-      </div>
+        </p>
+      )}
       <h2
         className={cn(
-          "font-serif-editorial text-3xl sm:text-4xl lg:text-[2.6rem] font-semibold leading-[1.22] tracking-tight",
-          dark ? "text-white" : "text-ink-primary"
+          "font-serif-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-normal leading-[1.16] tracking-[-0.015em]",
+          dark ? "text-bg-canvas" : "text-ink-primary"
         )}
       >
         {title}
@@ -173,8 +146,8 @@ export function SectionHeading({
       {description && (
         <p
           className={cn(
-            "mt-4 text-base sm:text-lg leading-relaxed",
-            dark ? "text-white/80" : "text-ink-secondary"
+            "mt-5 max-w-[60ch] text-base sm:text-[17px] leading-[1.75]",
+            dark ? "text-bg-canvas/78" : "text-ink-secondary"
           )}
         >
           {description}

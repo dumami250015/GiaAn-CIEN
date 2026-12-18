@@ -4,18 +4,14 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { WebsiteQrShareModal } from "@/components/layout/WebsiteQrShareModal";
 import { QrSurveyModal } from "@/components/layout/QrSurveyModal";
-import { HeroSection } from "@/components/sections/01-HeroSection";
-import { EvidenceAndUrbanReality } from "@/components/sections/02-EvidenceAndUrbanReality";
-import { InteractiveHomeRiskZones } from "@/components/sections/03-InteractiveHomeRiskZones";
-import { CustomerInsightsSection } from "@/components/sections/04-CustomerInsightsSection";
-import { SolutionWorkflowAndQR } from "@/components/sections/05-SolutionWorkflowAndQR";
-import { DeliverablePreviewSection } from "@/components/sections/06-DeliverablePreviewSection";
-import { CompetitiveBlueOceanSection } from "@/components/sections/07-CompetitiveBlueOceanSection";
-import { ClinicalAndLegalGovernance } from "@/components/sections/08-ClinicalAndLegalGovernance";
-import { PricingAndWtpSection } from "@/components/sections/09-PricingAndWtpSection";
-import { PilotAndRoadmapSection } from "@/components/sections/10-PilotAndRoadmapSection";
-import { FinancialsAndInvestorSection } from "@/components/sections/11-FinancialsAndInvestorSection";
-import { TeamAndManifestoSection } from "@/components/sections/12-TeamAndManifestoSection";
+import { Chapter01Hero } from "@/components/chapters/Chapter01Hero";
+import { Chapter02RealityAndMeaning } from "@/components/chapters/Chapter02RealityAndMeaning";
+import { Chapter03SolutionAndDifference } from "@/components/chapters/Chapter03SolutionAndDifference";
+import { Chapter04ProcessAndStandards } from "@/components/chapters/Chapter04ProcessAndStandards";
+import { Chapter05CommunityAndSurvey } from "@/components/chapters/Chapter05CommunityAndSurvey";
+import { Chapter06Faq } from "@/components/chapters/Chapter06Faq";
+import { Chapter07TransparencyDossier } from "@/components/chapters/Chapter07TransparencyDossier";
+import { Chapter08ManifestoAndAction } from "@/components/chapters/Chapter08ManifestoAndAction";
 
 export default function HomePage() {
   return (
@@ -23,18 +19,14 @@ export default function HomePage() {
       <div className="flex min-h-screen flex-col">
         <Navbar />
         <main className="flex-1">
-          <HeroSection />
-          <EvidenceAndUrbanReality />
-          <InteractiveHomeRiskZones />
-          <CustomerInsightsSection />
-          <SolutionWorkflowAndQR />
-          <DeliverablePreviewSection />
-          <CompetitiveBlueOceanSection />
-          <ClinicalAndLegalGovernance />
-          <PricingAndWtpSection />
-          <PilotAndRoadmapSection />
-          <FinancialsAndInvestorSection />
-          <TeamAndManifestoSection />
+          <Chapter01Hero />
+          <Chapter02RealityAndMeaning />
+          <Chapter03SolutionAndDifference />
+          <Chapter04ProcessAndStandards />
+          <Chapter05CommunityAndSurvey />
+          <Chapter06Faq />
+          <Chapter07TransparencyDossier />
+          <Chapter08ManifestoAndAction />
         </main>
         <Footer />
         <WebsiteQrShareModal />

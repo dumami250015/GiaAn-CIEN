@@ -2,16 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import {
-  ArrowLeft,
-  Check,
-  Copy,
-  Download,
-  QrCode,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { SITE_CONFIG } from "@/data/cien-project-data";
+import { BrandWordmark } from "@/components/layout/BrandWordmark";
 
 export default function WebsiteQrPresentationPage() {
   const [liveUrl, setLiveUrl] = useState(SITE_CONFIG.defaultSiteUrl);
@@ -38,123 +31,107 @@ export default function WebsiteQrPresentationPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#132A2E] text-white flex flex-col justify-between px-4 py-8 sm:px-8">
-      {/* Top Bar */}
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
-        <a
-          href="/"
-          className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Quay lại Trang chủ GIA AN
-        </a>
+    <main className="min-h-screen bg-bg-canvas text-ink-primary flex flex-col justify-between">
+      {/* Top Minimal Header */}
+      <header className="border-b border-line-hair">
+        <div className="editorial-container flex h-20 items-center justify-between gap-4">
+          <a href="/" className="focus:outline-none">
+            <BrandWordmark />
+          </a>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-3.5 py-1.5 text-xs font-semibold text-[#A4DFCE]">
-          <ShieldCheck className="h-4 w-4" />
-          Nhóm CIEN • Khoa Điều Dưỡng ĐH Văn Lang
-        </span>
-      </div>
+          <a
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary transition-colors hover:text-ink-primary"
+          >
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+            <span>Quay lại trang chủ</span>
+          </a>
+        </div>
+      </header>
 
-      {/* Center Auditorium Presentation Card */}
-      <div className="mx-auto my-10 w-full max-w-4xl rounded-3xl border border-white/15 bg-[#FAF8F5] p-6 sm:p-10 lg:p-12 text-ink-primary shadow-2xl">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          {/* Huge Scannable QR */}
-          <div className="lg:col-span-6 flex flex-col items-center">
-            <div className="relative rounded-3xl border-4 border-brand-primary bg-white p-5 shadow-warm-md">
+      {/* Center Unboxed Editorial Auditorium Split */}
+      <div className="editorial-container py-16 lg:py-24">
+        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5 flex flex-col items-start sm:items-center lg:items-start">
+            <div className="bg-bg-elevated p-5 border border-line-hair">
               <QRCodeSVG
                 value={liveUrl}
-                size={296}
+                size={288}
                 level="H"
                 marginSize={2}
-                fgColor="#0B3B36"
+                fgColor="#1E2421"
                 bgColor="#FFFFFF"
                 className="h-64 w-64 sm:h-72 sm:w-72"
               />
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <span className="rounded-xl border-2 border-brand-primary bg-white px-3 py-1 text-sm font-bold tracking-wider text-brand-primary shadow-sm">
-                  GIA AN
-                </span>
-              </div>
             </div>
-
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-primary-soft px-4 py-1.5 text-sm font-bold text-brand-primary">
-              <Sparkles className="h-4 w-4" />
-              <span>{liveUrl.replace(/^https?:\/\//, "")}</span>
-            </div>
+            <p className="mt-4 text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
+              {liveUrl.replace(/^https?:\/\//, "")}
+            </p>
           </div>
 
-          {/* Right Instructions & Downloadable Print Assets */}
-          <div className="lg:col-span-6 space-y-5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-accent">
-              <QrCode className="h-3.5 w-3.5" />
-              MÃ QR TRUY CẬP TRỰC TIẾP TRANG WEB
-            </span>
-
-            <h1 className="font-serif-editorial text-3xl sm:text-4xl font-bold leading-tight text-ink-primary">
-              Quét mã để truy cập Website Dự án GIA AN
-            </h1>
-
-            <p className="text-sm sm:text-base leading-relaxed text-ink-secondary">
-              Mở <strong>Camera điện thoại</strong> hoặc trình quét QR của{" "}
-              <strong>Zalo</strong> hướng lên màn hình để xem toàn bộ hồ sơ dự
-              án, sơ đồ 4 khu vực nguy cơ, bản đồ mẫu P1–P2–P3 và đăng ký thí
-              điểm 15 hộ miễn phí tại TP.HCM.
+          <div className="lg:col-span-7 space-y-6 text-left">
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-ink-muted">
+              Mã QR trình chiếu • Nhóm CIEN (Khoa Điều Dưỡng ĐH Văn Lang)
             </p>
 
-            <div className="space-y-2.5 pt-2">
+            <h1 className="font-serif-editorial text-3xl sm:text-5xl font-normal leading-[1.15] tracking-[-0.015em] text-ink-primary">
+              Quét mã để truy cập trực tiếp hồ sơ dự án Gia An.
+            </h1>
+
+            <p className="max-w-[56ch] text-base sm:text-[17px] leading-[1.76] text-ink-secondary">
+              Mở Camera điện thoại hoặc trình quét QR trên Zalo hướng lên màn
+              hình để xem đầy đủ phân tích 4 khu vực nguy cơ, Bản đồ ưu tiên
+              P1–P2–P3, hồ sơ minh bạch tài chính và đăng ký 15 hộ thí điểm miễn
+              phí tại TP.HCM.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-6 pt-2">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-primary px-5 py-3.5 text-sm font-semibold text-white hover:bg-brand-primary-hover transition-colors cursor-pointer"
+                className="rounded-full bg-brand-accent px-7 py-3.5 text-sm sm:text-[15px] font-medium text-white transition-colors hover:bg-brand-accent-hover cursor-pointer"
               >
-                {copied ? (
-                  <>
-                    <Check className="h-4 w-4" />
-                    Đã sao chép: {liveUrl}
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4" />
-                    Sao chép Link Truy cập Website
-                  </>
-                )}
+                {copied ? `Đã sao chép: ${liveUrl}` : "Sao chép đường dẫn Website"}
               </button>
+            </div>
 
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                <a
-                  href="/qr/gia-an-website-qr-2048.png"
-                  download="gia-an-website-qr-2048.png"
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-border-warm bg-white px-3 py-3 text-xs font-semibold text-ink-primary hover:bg-bg-subtle"
-                >
-                  <Download className="h-3.5 w-3.5 text-brand-primary" />
-                  PNG 2048px
-                </a>
-                <a
-                  href="/qr/gia-an-website-qr.svg"
-                  download="gia-an-website-qr.svg"
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-border-warm bg-white px-3 py-3 text-xs font-semibold text-ink-primary hover:bg-bg-subtle"
-                >
-                  <Download className="h-3.5 w-3.5 text-brand-accent" />
-                  Vector SVG
-                </a>
-                <a
-                  href="/qr/gia-an-website-qr-card.png"
-                  download="gia-an-website-qr-card.png"
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-border-warm bg-white px-3 py-3 text-xs font-semibold text-ink-primary hover:bg-bg-subtle"
-                >
-                  <Download className="h-3.5 w-3.5 text-[#18795B]" />
-                  Thẻ QR In Ấn
-                </a>
-              </div>
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-line-hair pt-6 text-sm font-medium text-ink-secondary">
+              <a
+                href="/qr/gia-an-website-qr-2048.png"
+                download="gia-an-website-qr-2048.png"
+                className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-ink-primary"
+              >
+                Tải PNG 2048px
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </a>
+              <a
+                href="/qr/gia-an-website-qr.svg"
+                download="gia-an-website-qr.svg"
+                className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-ink-primary"
+              >
+                Tải Vector SVG
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </a>
+              <a
+                href="/qr/gia-an-website-qr-card.png"
+                download="gia-an-website-qr-card.png"
+                className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-ink-primary"
+              >
+                Tải Thẻ QR In Ấn
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </a>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Caption */}
-      <p className="text-center text-xs text-white/65">
-        {SITE_CONFIG.tagline} • {SITE_CONFIG.locationAndDate}
-      </p>
+      {/* Bottom Minimal Attribution */}
+      <footer className="border-t border-line-hair py-6">
+        <div className="editorial-container flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
+          <span>{SITE_CONFIG.tagline}</span>
+          <span>{SITE_CONFIG.locationAndDate}</span>
+        </div>
+      </footer>
     </main>
   );
 }

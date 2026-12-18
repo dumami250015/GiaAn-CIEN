@@ -858,7 +858,7 @@ export const PILOT_BUDGET_ITEMS: PilotBudgetItem[] = [
     sharePercent: 42.5,
     amountVnd: 1275000,
     amountFormatted: "1.275.000đ",
-    color: "#0F6E66",
+    color: "#2C5545",
   },
   {
     id: "travel-15-homes",
@@ -866,7 +866,7 @@ export const PILOT_BUDGET_ITEMS: PilotBudgetItem[] = [
     sharePercent: 25.0,
     amountVnd: 750000,
     amountFormatted: "750.000đ",
-    color: "#C85A32",
+    color: "#C86D4B",
   },
   {
     id: "print-qr-collateral",
@@ -874,7 +874,7 @@ export const PILOT_BUDGET_ITEMS: PilotBudgetItem[] = [
     sharePercent: 16.7,
     amountVnd: 500000,
     amountFormatted: "500.000đ",
-    color: "#D9822B",
+    color: "#D49A4A",
   },
   {
     id: "contingency",
@@ -882,7 +882,7 @@ export const PILOT_BUDGET_ITEMS: PilotBudgetItem[] = [
     sharePercent: 15.8,
     amountVnd: 475000,
     amountFormatted: "475.000đ",
-    color: "#435060",
+    color: "#7A8680",
   },
 ];
 
@@ -1001,4 +1001,72 @@ export const QUALITY_CONTROL_COMMITMENTS = [
   "100% có đồng thuận trước khảo sát",
   "Cố vấn duyệt báo cáo trước khi gửi",
   "Bảo mật thông tin khách hàng",
+];
+
+
+// Vòng 2 Editorial Redesign: Bộ 7 câu hỏi thường gặp (FAQ) chuyên sâu cho Gia đình & Đối tác
+export interface EditorialFaqItem {
+  id: string;
+  number: string;
+  question: string;
+  answer: string;
+}
+
+export const EDITORIAL_FAQ_ITEMS: EditorialFaqItem[] = [
+  {
+    id: "aesthetic-no-hospital",
+    number: "01",
+    question:
+      "Việc lắp tay vịn hay xử lý chống trượt có phải đục phá tường gạch và làm ngôi nhà trông giống bệnh viện không?",
+    answer:
+      "Hoàn toàn không cần đục phá kết cấu phòng. Gia An ưu tiên các giải pháp can thiệp tinh gọn và giàu tính thẩm mỹ: thanh điểm tựa inox mờ hoặc phối vân gỗ ấm thay cho inox y tế sáng lạnh, đèn ngủ cảm ứng ánh sáng vàng dịu (2700K) giấu gọn dưới gầm giường, và thảm thoát nước hoặc băng tăng ma sát tiệp màu gạch lát. Mục tiêu của chúng tôi là để ông bà bước đi vững vàng trong một không gian vẫn giữ nguyên hơi ấm thân thuộc của gia đình.",
+  },
+  {
+    id: "elder-psychology",
+    number: "02",
+    question:
+      "Cha mẹ lớn tuổi thường ngại thay đổi và sợ cảm giác 'mình đã già yếu' — Gia An tiếp cận thế nào để ông bà vui vẻ đồng thuận?",
+    answer:
+      "Đây là rào cản tâm lý rất thật mà 18,8% hộ gia đình trong khảo sát của chúng tôi gặp phải. Thay vì áp đặt dưới danh nghĩa 'phòng tai nạn cho người già', báo cáo P1–P2–P3 của Gia An giải thích theo hướng nâng cấp sự tiện nghi và tôn trọng thói quen sẵn có: giữ nguyên chiếc ghế ông hay ngồi, chỉ mở rộng lối đi thông thoáng tối thiểu 90cm và đưa kệ trà, kính lão, bình nước ấm về đúng tầm tay tự nhiên để ông bà tự chủ sinh hoạt mà không cần nhờ vả con cháu.",
+  },
+  {
+    id: "timeline-process",
+    number: "03",
+    question:
+      "Từ lúc gửi thông tin khảo sát đến khi nhận Bản đồ an toàn P1–P2–P3 và hoàn thiện cải tạo mất bao lâu?",
+    answer:
+      "Bước điền biểu mẫu trực tuyến kèm ảnh chụp 4 khu vực qua mã QR chỉ mất khoảng 3 phút. Sau khi tiếp nhận, hồ sơ được đối chiếu bảng kiểm và trình Cố vấn chuyên môn Điều dưỡng rà soát 100% trước khi bàn giao trong vòng 24–48 giờ. Các hạng mục ưu tiên cấp thiết (P1) thường có thể lắp đặt xong chỉ trong một buổi cuối tuần; sau 7–14 ngày, nhóm sẽ chủ động gọi lại kiểm tra mức độ phù hợp thực tế.",
+  },
+  {
+    id: "cost-breakdown",
+    number: "04",
+    question:
+      "Ngoài phí tư vấn (99.000đ – 299.000đ), ngân sách thực tế để mua sắm thiết bị cải tạo từng phòng khoảng bao nhiêu?",
+    answer:
+      "Gia An thiết kế lộ trình khớp với khả năng tài chính thực tế của từng hộ. Nhiều hạng mục P3 (sắp xếp lại chiều cao kệ bếp, tủ đầu giường, dọn thoáng lối đi) có chi phí 0đ. Với các hạng mục P1 và P2 cần vật tư, ngân sách tham khảo rất vừa phải và minh bạch: nẹp gọn dây điện hoặc thảm bám sàn từ 35.000đ – 220.000đ, bộ đèn cảm ứng dẫn hướng ban đêm khoảng 150.000đ – 270.000đ, và thanh tay vịn chịu lực chuẩn trong nhà tắm từ 280.000đ – 450.000đ.",
+  },
+  {
+    id: "clinical-standard-boundary",
+    number: "05",
+    question:
+      "Hệ thống P1–P2–P3 dựa trên tiêu chuẩn chuyên môn nào và khác gì với việc khám chữa bệnh y khoa?",
+    answer:
+      "Quy trình đánh giá của Gia An kết hợp bộ câu hỏi sàng lọc nguy cơ té ngã CDC STEADI (Hoa Kỳ), bằng chứng y học thực chứng Cochrane (2023) và sự giám sát trực tiếp của Cố vấn Khoa Điều Dưỡng – Trường Đại học Văn Lang. Tuy nhiên, Gia An tuân thủ nghiêm Luật Khám bệnh, chữa bệnh 2023: P1–P2–P3 là thứ tự ưu tiên cải tạo không gian sống, không phải phân loại cấp cứu hay chẩn đoán bệnh lý. Khi phát hiện dấu hiệu cờ đỏ (ngất, chấn thương đầu, yếu liệt, té tái diễn), chúng tôi hướng dẫn gia đình đưa người cao tuổi đi khám chuyên khoa ngay.",
+  },
+  {
+    id: "neutrality-and-warranty",
+    number: "06",
+    question:
+      "Gia An có trực tiếp bán thiết bị không, và việc lắp đặt hay bảo trì sau đó được hỗ trợ ra sao?",
+    answer:
+      "Để giữ vị thế tư vấn Điều dưỡng khách quan, Gia An không ép buộc khách hàng mua thiết bị của bất kỳ hãng nào. Trong hồ sơ bàn giao, gia đình nhận thông số kỹ thuật chuẩn và khoảng giá thị trường minh bạch để tự mua hoặc nhờ mạng lưới đơn vị thi công liên kết lắp đặt ngang giá niêm yết (mọi khoản hoa hồng liên kết 5–10% đều được công khai 100%). Cuộc gọi đồng hành sau 7–14 ngày giúp rà soát lại độ chắc chắn, chiều cao lắp đặt và bảo dưỡng định kỳ.",
+  },
+  {
+    id: "pilot-and-partnership",
+    number: "07",
+    question:
+      "Làm thế nào để đăng ký 1 trong 15 suất thí điểm miễn phí tại TP.HCM hoặc kết nối hợp tác cùng dự án?",
+    answer:
+      "Chương trình thí điểm miễn phí dành cho 15 hộ gia đình tự nguyện tại TP.HCM (ưu tiên các phường lân cận Trường Đại học Văn Lang) có người thân từ 60 tuổi trở lên đang sinh hoạt tại nhà và đồng thuận bảo mật dữ liệu theo Nghị định 13/2023/NĐ-CP. Quý gia đình, cũng như các Quỹ ươm tạo, Cố vấn Điều dưỡng và Đối tác thiết bị/thi công có thể để lại thông tin ngay tại biểu mẫu cuối trang để nhóm CIEN liên hệ trực tiếp.",
+  },
 ];
