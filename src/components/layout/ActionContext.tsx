@@ -2,16 +2,13 @@
 
 import React, { createContext, useCallback, useContext, useState } from "react";
 
-export type ActionFormTab = "family" | "partner";
-
 interface ActionContextValue {
   isWebsiteQrOpen: boolean;
   setWebsiteQrOpen: (open: boolean) => void;
   isSurveyQrOpen: boolean;
   setSurveyQrOpen: (open: boolean) => void;
-  activeFormTab: ActionFormTab;
-  selectedInterest: string;
-  navigateToForm: (tab: ActionFormTab, interest?: string) => void;
+  preselectedConcern: string | null;
+  scrollToPilotForm: (concernSlug?: string) => void;
 }
 
 const ActionContext = createContext<ActionContextValue | null>(null);
@@ -19,24 +16,21 @@ const ActionContext = createContext<ActionContextValue | null>(null);
 export function ActionProvider({ children }: { children: React.ReactNode }) {
   const [isWebsiteQrOpen, setWebsiteQrOpen] = useState(false);
   const [isSurveyQrOpen, setSurveyQrOpen] = useState(false);
-  const [activeFormTab, setActiveFormTab] = useState<ActionFormTab>("family");
-  const [selectedInterest, setSelectedInterest] = useState<string>(
-    "Thí điểm miễn phí 15 hộ TP.HCM"
+  const [preselectedConcern, setPreselectedConcern] = useState<string | null>(
+    null
   );
 
-  const navigateToForm = useCallback(
-    (tab: ActionFormTab, interest?: string) => {
-      setActiveFormTab(tab);
-      if (interest) {
-        setSelectedInterest(interest);
-      }
-      const el = document.getElementById("dang-ky-dong-hanh");
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    },
-    []
-  );
+  const scrollToPilotForm = useCallback((concernSlug?: string) => {
+    if (concernSlug) {
+      setPreselectedConcern(concernSlug);
+    }
+    const el = document.getElementById("dang-ky-thi-diem");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    window.location.href = "/#dang-ky-thi-diem";
+  }, []);
 
   return (
     <ActionContext.Provider
@@ -45,9 +39,8 @@ export function ActionProvider({ children }: { children: React.ReactNode }) {
         setWebsiteQrOpen,
         isSurveyQrOpen,
         setSurveyQrOpen,
-        activeFormTab,
-        selectedInterest,
-        navigateToForm,
+        preselectedConcern,
+        scrollToPilotForm,
       }}
     >
       {children}

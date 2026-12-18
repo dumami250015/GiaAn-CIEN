@@ -4,8 +4,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Khi có file logo chính thức (ví dụ: "/images/logo-gia-an.png"),
- * chỉ cần gán đường dẫn vào hằng số BRAND_LOGO_SRC bên dưới.
+ * Replace this text wordmark with the approved GIA AN logo asset when one is supplied.
  */
 export const BRAND_LOGO_SRC: string | null = null;
 
@@ -20,7 +19,7 @@ export function BrandWordmark({
 }: BrandWordmarkProps) {
   if (BRAND_LOGO_SRC) {
     return (
-      <span className={cn("inline-flex items-center", className)}>
+      <span className={cn("inline-flex min-h-11 items-center", className)}>
         <img
           src={BRAND_LOGO_SRC}
           alt="GIA AN — Mái Ấm Bình Yên"
@@ -35,10 +34,15 @@ export function BrandWordmark({
   const isLight = variant === "light-ink";
 
   return (
-    <span className={cn("inline-flex flex-col leading-none select-none", className)}>
+    <span
+      className={cn(
+        "inline-flex min-h-11 flex-col justify-center leading-none select-none",
+        className
+      )}
+    >
       <span
         className={cn(
-          "font-serif-editorial text-[1.5rem] sm:text-[1.65rem] font-normal tracking-[-0.02em]",
+          "font-serif-editorial text-[1.375rem] sm:text-[1.625rem] tracking-[-0.015em]",
           isLight ? "text-bg-canvas" : "text-ink-primary"
         )}
       >
@@ -46,8 +50,8 @@ export function BrandWordmark({
       </span>
       <span
         className={cn(
-          "mt-1 text-[9.5px] sm:text-[10px] font-medium uppercase tracking-[0.26em]",
-          isLight ? "text-bg-canvas/65" : "text-ink-muted"
+          "mt-1 text-[0.625rem] sm:text-[0.6875rem] font-medium uppercase tracking-[0.14em] sm:tracking-[0.22em]",
+          isLight ? "text-bg-canvas/72" : "text-ink-muted"
         )}
       >
         MÁI ẤM BÌNH YÊN

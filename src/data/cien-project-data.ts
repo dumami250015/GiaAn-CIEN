@@ -2,18 +2,22 @@ import type {
   CompetitorRow,
   CustomerRole,
   DeepCompetitorCard,
+  DeliverableTaskItem,
+  EditorialFaqItem,
   FinancialYearProjection,
+  GlossaryTerm,
   HomeRiskZone,
   MonthlyMilestone,
+  PackageFeatureComparisonRow,
   PilotBudgetItem,
   PilotKpiGauge,
-  PriorityLevelSpec,
-  ScientificMetric,
+  QuickRiskOption,
+  RealityMetric,
+  SampleRoomDossier,
   ServicePackage,
   StrategicStage,
   SurveyBarItem,
   TeamMember,
-  UrbanRealityStat,
   ValuePillar,
   WorkflowStep,
   WtpBracketPoint,
@@ -21,12 +25,16 @@ import type {
 
 export const SITE_CONFIG = {
   projectName: "GIA AN",
+  brandSubtitle: "MÁI ẤM BÌNH YÊN",
   fullTitle:
-    "Giải Pháp Thiết Kế Môi Trường Sống An Toàn Tại Nhà Cho Người Cao Tuổi",
+    "Dịch Vụ Tư Vấn Cải Tạo Nhà Ở An Toàn Phòng Ngừa Té Ngã Cho Người Cao Tuổi",
   teamName: "CIEN",
+  teamAttribution: "Nhóm CIEN — Khoa Điều Dưỡng, ĐH Văn Lang",
   university: "Trường Đại học Văn Lang",
   faculty: "Khoa Điều Dưỡng",
-  locationAndDate: "TP. Hồ Chí Minh, ngày 19 tháng 12 năm 2026",
+  primaryCtaLabel: "Đăng ký thí điểm miễn phí",
+  pilotWardTodo: "Ưu tiên hộ gia đình quanh cơ sở chính Trường Đại học Văn Lang tại TP.HCM; địa bàn cụ thể sẽ được nhóm xác nhận khi mở đợt tuyển hộ.",
+  contactTodo: "Nhóm chưa công bố kênh liên hệ trực tiếp. Thông tin sẽ được cập nhật khi mở đợt thí điểm.",
   defaultSiteUrl:
     process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "") ||
     "https://gia-an-cien.vercel.app",
@@ -36,133 +44,173 @@ export const SITE_CONFIG = {
   manifestoQuote:
     "“Chúng tôi không bán nỗi sợ té ngã — chúng tôi trao lại sự tự chủ cho tuổi già và sự bình an cho cả gia đình.”",
   manifestoProse:
-    "Một thay đổi nhỏ trong ngôi nhà hôm nay có thể giữ trọn một nụ cười, một bước chân vững vàng cho ông bà, cha mẹ ngày mai.",
+    "Một thay đổi nhỏ, đúng chỗ trong ngôi nhà hôm nay có thể giữ trọn bước chân vững vàng cho cha mẹ ngày mai.",
 };
 
-// Slide 02: Ý nghĩa của dự án
-export const VALUE_PILLARS: ValuePillar[] = [
+// Từ điển Việt hóa thuật ngữ y khoa (dùng cho TermTooltip bấm/tap được trên mobile)
+export const CLINICAL_GLOSSARY: Record<GlossaryTerm["key"], GlossaryTerm> = {
+  P1_P3: {
+    key: "P1_P3",
+    term: "Thứ tự P1 – P2 – P3",
+    plainLabel: "3 mức ưu tiên sửa nhà",
+    explanation:
+      "Cách chia việc cải tạo nhà thành 3 bước rõ ràng để gia đình không bị rối: P1 (Khẩn cấp — xử lý ngay tuần đầu ở nơi trơn ướt), P2 (Quan trọng — hoàn thiện trong 7–14 ngày cho lối đi & ánh sáng), P3 (Bổ sung — sắp xếp đồ đạc vừa tầm tay). Lưu ý: Đây là thứ tự sửa nhà, không phải phân loại cấp cứu bệnh viện.",
+  },
+  STEADI: {
+    key: "STEADI",
+    term: "Bộ câu hỏi CDC STEADI",
+    plainLabel: "3 câu hỏi sàng lọc nguy cơ ngã",
+    explanation:
+      "Khung tầm soát phòng ngừa té ngã cho người lớn tuổi của Trung tâm Kiểm soát Dịch bệnh Hoa Kỳ (CDC). Gia An ứng dụng 3 câu hỏi gần gũi: (1) Ông bà có từng ngã trong 12 tháng qua không? (2) Có thấy chệnh choạng khi đứng/đi không? (3) Có lo sợ bị ngã không? — giúp gợi ý giải pháp khớp đúng sức khỏe từng người.",
+  },
+  COCHRANE: {
+    key: "COCHRANE",
+    term: "Tổng quan Cochrane (2023)",
+    plainLabel: "Tổng hợp bằng chứng y khoa quốc tế",
+    explanation:
+      "Hệ thống tổng hợp nghiên cứu y học thực chứng uy tín toàn cầu. Báo cáo của Clemson và cộng sự (2023) cho thấy việc đánh giá và gỡ bỏ đúng các mối nguy vật lý trong nhà giúp giảm tới 26% tần suất té ngã ở người cao tuổi.",
+  },
+  INFORMED_CONSENT: {
+    key: "INFORMED_CONSENT",
+    term: "Đồng ý có hiểu biết",
+    plainLabel: "Tự nguyện xác nhận sau khi hiểu rõ quyền lợi",
+    explanation:
+      "Việt hóa từ thuật ngữ y đức 'Informed Consent': Trước khi khảo sát hay xem ảnh ngôi nhà, nhóm giải thích rõ mục đích sử dụng và cách bảo mật theo Nghị định 13/2023/NĐ-CP; gia đình hoàn toàn tự nguyện ký/tick xác nhận và có quyền rút lại bất cứ lúc nào.",
+  },
+  ERGONOMIC_REACH: {
+    key: "ERGONOMIC_REACH",
+    term: "Vùng tầm với an toàn",
+    plainLabel: "Chiều cao ngang thắt lưng đến ngang vai",
+    explanation:
+      "Khoảng chiều cao tự nhiên giúp ông bà lấy đồ dùng hằng ngày (kính lão, bình nước, hộp trà, chén bát) mà không phải kiễng chân lên tủ cao hay cúi gập sâu gây chóng mặt mất thăng bằng.",
+  },
+  RED_FLAGS: {
+    key: "RED_FLAGS",
+    term: "4 dấu hiệu cờ đỏ y khoa",
+    plainLabel: "4 trường hợp cần đi khám bác sĩ ngay",
+    explanation:
+      "Gồm: (1) Va đập vùng đầu, (2) Có cơn choáng ngất, (3) Yếu hoặc tê liệt tay chân, (4) Té ngã lặp lại nhiều lần. Khi gặp các dấu hiệu này, Gia An hướng dẫn gia đình đưa ông bà đi khám chuyên khoa ngay thay vì chỉ sửa không gian nhà.",
+  },
+};
+
+// Chặng 1 — Thanh bằng chứng nhanh trên Hero
+export const HERO_QUICK_PROOFS = [
   {
-    id: "humanistic",
-    title: "Giá trị nhân văn",
-    slideSummary: "Giúp người cao tuổi sống độc lập, tự tin mỗi ngày.",
-    expandedDescription:
-      "Tôn trọng quyền tự chủ của tuổi già: giúp ông bà tự tin bước đi, tự thực hiện sinh hoạt thường nhật trong chính ngôi nhà gắn bó cả đời mà không mặc cảm phụ thuộc vào con cháu.",
-    iconName: "HeartHandshake",
+    figure: "69,6%",
+    label: "ca té ngã xảy ra ngay tại nhà",
+    sub: "Nghiên cứu BV Lão khoa TW (n=539)",
   },
   {
-    id: "healthcare-burden",
-    title: "Giảm gánh nặng y tế",
-    slideSummary: "Phòng ngừa té ngã chủ động, tránh chi phí nhập viện.",
-    expandedDescription:
-      "Chủ động loại bỏ bẫy trượt ngã trước khi sự cố xảy ra, giúp gia đình tránh các ca chấn thương nặng (gãy cổ xương đùi, chấn thương đầu) cùng chi phí điều trị và phục hồi kéo dài.",
-    iconName: "ShieldPlus",
+    figure: "4 khu vực",
+    label: "rà soát trọn vẹn theo phòng",
+    sub: "Chuẩn hóa thứ tự P1 – P2 – P3",
   },
   {
-    id: "family-peace",
-    title: "An tâm cho người thân",
-    slideSummary: "Con cháu đi làm yên tâm nhờ lộ trình bảo vệ rõ ràng.",
-    expandedDescription:
-      "Cung cấp bản đồ hành động theo từng phòng có cố vấn Điều dưỡng kiểm duyệt, giúp con cháu bận rộn đi làm ban ngày vẫn bảo vệ cha mẹ khoa học, đúng trọng tâm.",
-    iconName: "Home",
+    figure: "15 hộ",
+    label: "thí điểm miễn phí 100%",
+    sub: "Dành cho hộ nhà phố TP.HCM",
   },
 ];
 
-// Slide 05: Bằng chứng khoa học tại Việt Nam
-export const SCIENTIFIC_METRICS: ScientificMetric[] = [
+// Chặng 2 — Dải số liệu thực tế (có thanh tỷ lệ trực quan & cỡ mẫu rõ ràng)
+export const REALITY_METRICS: RealityMetric[] = [
   {
     id: "home-falls",
-    value: "69,6%",
+    valueText: "69,6%",
     numericTarget: 69.6,
-    suffix: "%",
     decimals: 1,
-    label: "Các trường hợp té ngã ở người cao tuổi xảy ra trong chính ngôi nhà",
-    expandedExplanation:
-      "Gần 7 trên 10 ca té ngã không xảy ra ngoài đường phố đông đúc mà diễn ra ngay trong không gian sinh hoạt gia đình tưởng chừng quen thuộc và an toàn nhất.",
-    subNote: "Tỷ lệ tai nạn xảy ra tại nhà",
-    accentTone: "crimson",
-  },
-  {
-    id: "annual-incidence",
-    value: "23,7%",
-    numericTarget: 23.7,
     suffix: "%",
-    decimals: 1,
-    label: "Từng té ngã trong 12 tháng (128/539 người)",
-    expandedExplanation:
-      "Cứ khoảng 4 người cao tuổi Việt Nam thì có gần 1 người từng trải qua ít nhất một cú ngã trong vòng 1 năm qua — một tỷ lệ hiện hữu cần can thiệp dự phòng sớm.",
-    subNote: "Ghi nhận trên 128 / 539 người cao tuổi",
-    accentTone: "slate",
+    barPercent: 70,
+    label: "Ca té ngã xảy ra ngay trong nhà",
+    detail:
+      "Gần 7 trên 10 tai nạn không diễn ra ngoài đường phố, mà ngay trên nền gạch quen thuộc của gia đình (23,7% — tức 128/539 người cao tuổi từng ngã trong 12 tháng).",
+    sourceTag: "BV Lão khoa Trung ương (n=539, 2021)",
   },
   {
     id: "slippery-floor",
-    value: "51,6%",
+    valueText: "51,6%",
     numericTarget: 51.6,
-    suffix: "%",
     decimals: 1,
-    label: "Nguyên nhân trực tiếp từ sàn nhà trơn trượt",
-    expandedExplanation:
-      "Hơn một nửa số ca té ngã bắt nguồn trực tiếp từ bề mặt sàn ướt, gạch trơn hoặc thiếu ma sát — những yếu tố vật lý hoàn toàn có thể khắc phục chủ động.",
-    subNote: "Yếu tố môi trường có thể phòng ngừa",
-    accentTone: "amber",
+    suffix: "%",
+    barPercent: 52,
+    label: "Bắt nguồn trực tiếp từ sàn trơn trượt",
+    detail:
+      "Hơn một nửa số cú ngã đến từ mặt gạch ướt, thảm xô lệch hoặc thiếu điểm tựa tay — những rủi ro vật lý hoàn toàn có thể phòng ngừa trước.",
+    sourceTag: "BV Lão khoa Trung ương (n=539, 2021)",
+  },
+  {
+    id: "daytime-alone",
+    valueText: "50,0%",
+    numericTarget: 50.0,
+    decimals: 1,
+    suffix: "%",
+    barPercent: 50,
+    label: "Ông bà ở nhà một mình vào ban ngày",
+    detail:
+      "Khi con cháu đi làm trong nhà phố nhiều tầng (43,8% hộ — khảo sát thăm dò, n=16), nếu ông bà trượt chân sẽ rất khó có người phát hiện kịp thời.",
+    sourceTag: "Khảo sát thăm dò, n=16 (8/16 hộ)",
+    isExploratorySurvey: true,
   },
   {
     id: "cochrane-reduction",
-    value: "-26%",
+    valueText: "−26%",
     numericTarget: 26,
-    prefix: "-",
-    suffix: "%",
     decimals: 0,
-    label: "Giảm số lần té ngã khi cải thiện môi trường sống",
-    expandedExplanation:
-      "Bằng chứng y học thực chứng quốc tế khẳng định việc đánh giá và điều chỉnh các mối nguy trong nhà giúp cắt giảm đáng kể tới 26% tần suất té ngã ở người cao tuổi.",
-    subNote: "Hiệu quả can thiệp theo Tổng quan Cochrane",
-    accentTone: "teal",
+    prefix: "−",
+    suffix: "%",
+    barPercent: 26,
+    label: "Giảm tần suất ngã khi sửa đúng điểm nguy cơ",
+    detail:
+      "Đánh giá bài bản và điều chỉnh không gian sống giúp cắt giảm hơn một phần tư số ca té ngã mà vẫn giữ nguyên nếp sinh hoạt của ông bà.",
+    sourceTag: "Tổng quan Cochrane (Clemson et al., 2023)",
   },
 ];
 
 export const SCIENTIFIC_CITATION =
-  "Nguồn: Ha V.A.T. et al., BV Lão khoa Trung ương (n=539, IJERPH 2021) • Tổng quan Cochrane (Clemson et al., 2023) — cơ sở khoa học tham khảo cho hướng tiếp cận.";
+  "Nguồn tham chiếu y văn: Ha V.A.T. et al., BV Lão khoa Trung ương (n=539, IJERPH 2021) • Tổng quan Cochrane (Clemson et al., 2023). Dữ liệu sinh hoạt đô thị từ khảo sát thăm dò ban đầu của nhóm CIEN (n=16, trải đều 3 nhóm tuổi 60–69, 70–79 và ≥80 tuổi).";
 
-// Slide 06: Thực trạng sinh hoạt tại đô thị
-export const URBAN_REALITY_STATS: UrbanRealityStat[] = [
+export const VALUE_PILLARS: ValuePillar[] = [
   {
-    id: "daytime-alone",
-    value: "50,0%",
-    householdRatio: "8/16 hộ khảo sát",
-    title: "Người cao tuổi ở một mình hoặc chỉ có hai ông bà ban ngày",
+    id: "humanistic",
+    title: "Giữ lòng tự trọng & sự tự chủ tuổi già",
+    summary: "Để ông bà tự tin bước đi, không mặc cảm làm phiền con cháu.",
     expandedDescription:
-      "Suốt khung giờ hành chính khi con cháu đi làm và đi học, một nửa số hộ chỉ có người cao tuổi tự xoay xở sinh hoạt tại nhà. Nếu xảy ra trượt ngã, việc phát hiện và ứng cứu kịp thời gặp rất nhiều trở ngại.",
+      "Nhiều ông bà từng choáng váng vịn vào cánh cửa hay bước hụt bậc thềm nhưng vẫn giấu con vì sợ bị cấm đi lại. Điểm tựa tinh tế giúp cha mẹ tự lo sinh hoạt hằng ngày một cách đàng hoàng, thoải mái.",
   },
   {
-    id: "multi-story-house",
-    value: "43,8%",
-    householdRatio: "7/16 hộ khảo sát",
-    title: "Sống tại nhà phố có cầu thang nhiều tầng tiềm ẩn rủi ro",
+    id: "healthcare-burden",
+    title: "Phòng ngừa trước khi biến thành ca cấp cứu",
+    summary: "Tránh chấn thương vùng hông, cổ xương đùi và chi phí nằm viện dài ngày.",
     expandedDescription:
-      "Đặc thù kiến trúc nhà ống, nhà phố tại TP.HCM thường có cầu thang độ dốc cao, nhịp chuyển tầng khuất sáng và nhà vệ sinh khép kín ẩm ướt dễ gây hụt chân, trượt ngã.",
+      "Một thanh vịn đúng tầm hay tấm thảm bám sàn có chi phí chỉ bằng một phần rất nhỏ so với gánh nặng phẫu thuật và phục hồi chức năng sau một cú trượt ngã.",
+  },
+  {
+    id: "family-peace",
+    title: "Gỡ rối cho con cháu bận rộn đi làm",
+    summary: "Biết chính xác cần sửa gì trước, sửa ở đâu mà không phá vỡ thẩm mỹ nhà.",
+    expandedDescription:
+      "Trong khảo sát thăm dò (n=16), 37,5% gia đình chần chừ chưa sửa nhà chỉ vì không biết bắt đầu từ hạng mục nào. Gia An trao cho bạn lộ trình từng bước rõ ràng.",
   },
 ];
 
-export const URBAN_SURVEY_AGE_NOTE =
-  "Mẫu khảo sát trải đều 3 nhóm tuổi: 60–69, 70–79 và ≥80 tuổi (mỗi nhóm 33,3%).";
-
-// Slide 07 & Slide 15: 4 khu vực nguy cơ cao nhất trong ngôi nhà
+// Chặng 3 — Mô hình 4 khu vực nguy cơ tương tác (Hotspot + Tab chọn nhanh)
 export const HOME_RISK_ZONES: HomeRiskZone[] = [
   {
     order: "01",
     slug: "bathroom",
-    name: "Nhà tắm & WC",
+    name: "Phòng tắm & Nhà vệ sinh",
+    shortTabLabel: "01. Phòng tắm",
     concernRatePercent: 75,
-    concernLabel: "75% lo ngại",
-    rankLabel: "Điểm nóng nguy cơ #1",
-    slideSummary: "Sàn trơn ướt, thiếu tay vịn.",
-    clinicalExplanation:
-      "Mặt gạch ướt đọng xà phòng làm mất ma sát đột ngột. Khi người cao tuổi đứng lên hoặc ngồi xuống bồn cầu hay bước vào buồng tắm mà thiếu tay vịn chịu lực cố định, hiện tượng choáng tư thế kết hợp sàn trơn rất dễ dẫn đến té ngã đập vùng hông và đầu.",
+    concernLabel: "75% hộ lo ngại nhất",
+    sampleNote: "khảo sát thăm dò, n=16",
     recommendedPriority: "P1",
-    sampleInterventions: [
-      "Lắp tay vịn inox/nhám chịu lực chữ L cạnh bồn cầu và khu vực tắm đứng (P1)",
-      "Trải thảm/băng dán chống trượt thoát nước chuyên dụng tại vùng ướt (P1)",
-      "Loại bỏ gờ bậc cao trơn hoặc bổ sung ghế ngồi tắm vững chắc cho ông bà yếu chân",
+    priorityLabel: "P1 • Xử lý khẩn cấp",
+    everydayCause:
+      "Nền gạch đọng nước xà phòng rất trơn. Khi ông bà đứng lên khỏi bồn cầu hoặc bước qua gờ tắm đứng, huyết áp thay đổi nhẹ gây hoa mắt; nếu phải vịn tạm vào vòi nước hay cánh cửa kính sẽ rất dễ trượt ngã đập vùng hông.",
+    aestheticSolutions: [
+      "Lắp tay vịn bề mặt nhám mờ hoặc phối màu ấm cạnh bồn cầu và vòi sen (chịu lực chắc chắn nhưng không mang vẻ inox bệnh viện).",
+      "Trải tấm lót thoát nước bám sàn tiệp màu gạch tại đúng vị trí đứng tắm và trước bồn rửa.",
+      "Bổ sung ghế ngồi tắm gọn gàng hoặc xử lý phẳng gờ bậc cửa cao gây vấp chân.",
     ],
     hotspotCoords: { xPercent: 31, yPercent: 66 },
     imageSrc: "/images/editorial/zone-bathroom.webp",
@@ -170,18 +218,19 @@ export const HOME_RISK_ZONES: HomeRiskZone[] = [
   {
     order: "02",
     slug: "staircase",
-    name: "Cầu thang",
+    name: "Cầu thang & Bậc thềm",
+    shortTabLabel: "02. Cầu thang",
     concernRatePercent: 50,
-    concernLabel: "50% lo ngại",
-    rankLabel: "Điểm nóng nguy cơ #2",
-    slideSummary: "Bậc khuất sáng, thiếu điểm bám.",
-    clinicalExplanation:
-      "Thị lực phân biệt chiều sâu và độ tương phản của người cao tuổi suy giảm tự nhiên. Các bậc thang đồng màu gạch/gỗ trong vùng thiếu sáng hoặc tay vịn bị đứt quãng ở chiếu nghỉ khiến bàn chân rất dễ bước hụt mép bậc.",
+    concernLabel: "50% hộ lo ngại",
+    sampleNote: "khảo sát thăm dò, n=16",
     recommendedPriority: "P1",
-    sampleInterventions: [
-      "Bổ sung tay vịn chắc chắn, liên tục suốt chiều dài cầu thang hai đầu lên xuống (P1/P2)",
-      "Gắn đèn LED cảm ứng ấm chiếu rõ mép bậc thang vào buổi tối (P2)",
-      "Dán nẹp chống trượt có màu tương phản nhẹ tại mũi bậc thang để dễ nhận diện",
+    priorityLabel: "P1 • Ưu tiên cao",
+    everydayCause:
+      "Ở tuổi 60+, mắt giảm khả năng phân biệt chiều sâu khi các bậc gạch hoặc gỗ đồng màu nhau. Cầu thang nhà ống thường dốc, thiếu sáng ở nhịp cua và tay vịn bị ngắt quãng ngay chiếu nghỉ khiến bàn chân dễ bước hụt mép bậc.",
+    aestheticSolutions: [
+      "Nối liền mạch tay vịn gỗ/nhám ấm vừa nắm tay ở cả hai đầu lên xuống, không đứt đoạn tại khúc cua.",
+      "Đi dải đèn cảm ứng ánh vàng ấm hắt nhẹ dưới mũi bậc để thấy rõ ranh giới từng bậc lúc chiều tối.",
+      "Dán nẹp ma sát mỏng có sắc độ tương phản tinh tế ngay mép bậc đầu và bậc cuối.",
     ],
     hotspotCoords: { xPercent: 50, yPercent: 54 },
     imageSrc: "/images/editorial/zone-stairs.webp",
@@ -189,18 +238,19 @@ export const HOME_RISK_ZONES: HomeRiskZone[] = [
   {
     order: "03",
     slug: "kitchen-hallway",
-    name: "Bếp & Lối đi",
+    name: "Lối đi & Khu bếp",
+    shortTabLabel: "03. Lối đi & Bếp",
     concernRatePercent: 37.5,
-    concernLabel: "37,5% lo ngại",
-    rankLabel: "Điểm nóng nguy cơ #3",
-    slideSummary: "Dây điện, thảm dễ xô lệch.",
-    clinicalExplanation:
-      "Dáng đi của người lớn tuổi có xu hướng nhấc bàn chân thấp hơn mặt sàn. Những tấm thảm lau chân bằng vải mỏng không đế cao su, dây điện quạt/ấm đun vắt ngang lối đi hay vệt nước khu bếp trở thành cái bẫy vấp ngã hàng ngày.",
+    concernLabel: "37,5% hộ lo ngại",
+    sampleNote: "khảo sát thăm dò, n=16",
     recommendedPriority: "P2",
-    sampleInterventions: [
-      "Đi nẹp gọn toàn bộ dây điện sát chân tường, giải phóng hoàn toàn lối đi chính (P2)",
-      "Thay thảm vải xô lệch bằng thảm đế cao su bám sàn phẳng, mép vát mỏng (P2)",
-      "Hạ các vật dụng nhà bếp dùng hàng ngày xuống tầm ngang thắt lưng – ngang vai (P3)",
+    priorityLabel: "P2 • Quan trọng",
+    everydayCause:
+      "Bước chân người lớn tuổi thường nhấc thấp sát mặt sàn. Chỉ một sợi dây điện quạt vắt ngang, tấm thảm vải chùi chân không có đế cao su hay việc phải bắc ghế với lấy hộp trà trên tủ bếp cao cũng trở thành bẫy vấp ngã.",
+    aestheticSolutions: [
+      "Đi nẹp bán nguyệt giấu toàn bộ dây điện sát chân tường, giữ lối đi rộng thoáng tối thiểu 90 cm.",
+      "Thay thảm vải mỏng dễ cuộn mép bằng thảm đế cao su phẳng bám chặt mặt gạch.",
+      "Sắp xếp lại chén bát, bình trà dùng mỗi ngày về ngăn tủ ngang tầm ngực – thắt lưng.",
     ],
     hotspotCoords: { xPercent: 68, yPercent: 65 },
     imageSrc: "/images/editorial/zone-kitchen-hallway.webp",
@@ -208,32 +258,508 @@ export const HOME_RISK_ZONES: HomeRiskZone[] = [
   {
     order: "04",
     slug: "bedroom",
-    name: "Phòng ngủ",
+    name: "Phòng ngủ & Lối đi ban đêm",
+    shortTabLabel: "04. Đi lại ban đêm",
     concernRatePercent: 12.5,
-    concernLabel: "12,5% lo ngại",
-    rankLabel: "Điểm nóng âm thầm ban đêm",
-    slideSummary: "Thiếu đèn đêm, đồ xa tầm với.",
-    clinicalExplanation:
-      "Ít được gia đình chú ý nhưng lại là điểm khởi phát nhiều ca ngã lúc 2–4 giờ sáng: người cao tuổi thức dậy đi vệ sinh đêm khi đang ngái ngủ, mắt chưa thích nghi bóng tối, phải lần tìm công tắc xa giường hoặc rướn người lấy kính, nước uống.",
-    recommendedPriority: "P3",
-    sampleInterventions: [
-      "Lắp đèn ngủ cảm ứng chuyển động ánh sáng vàng dịu dưới gầm giường dẫn lối ra WC (P2)",
-      "Sắp xếp kính lão, bình nước ấm, điện thoại, thuốc ngay trên tủ đầu giường ngang tầm tay (P3)",
-      "Đảm bảo chiều cao mặt đệm vừa tầm đặt vuông góc bàn chân xuống sàn khi ngồi dậy",
+    concernLabel: "12,5% hộ chú ý (nhưng rủi ro ngầm cao)",
+    sampleNote: "khảo sát thăm dò, n=16",
+    recommendedPriority: "P2",
+    priorityLabel: "P2 / P3 • Bảo vệ ban đêm",
+    everydayCause:
+      "Ít gia đình để ý nhưng rất nhiều cú ngã xảy ra lúc 2–4 giờ sáng: ông bà thức giấc đi vệ sinh khi còn ngái ngủ, mắt chưa kịp quen bóng tối đã phải mò tìm công tắc xa giường hoặc rướn người lấy kính lão, ly nước.",
+    aestheticSolutions: [
+      "Gắn đèn cảm ứng chuyển động ánh vàng dịu (2700K) dưới gầm giường — vừa đặt chân xuống sàn là sáng dịu dẫn ra WC, không làm chói mắt mất ngủ.",
+      "Đặt khay đầu giường ngang mặt nệm để sẵn kính lão, bình nước ấm và điện thoại trong một tầm với.",
+      "Căn lại độ cao mặt nệm để khi ông bà ngồi dậy, hai bàn chân chạm phẳng vững vàng xuống sàn nhà.",
     ],
     hotspotCoords: { xPercent: 37, yPercent: 34 },
     imageSrc: "/images/editorial/zone-bedroom.webp",
   },
 ];
 
-// Slide 08: Khảo sát nhu cầu ban đầu (N = 16)
+// Chặng 4 — Quy trình 4 bước (Nền xanh rêu trầm #243B32)
+export const WORKFLOW_STEPS: WorkflowStep[] = [
+  {
+    stepNumber: "01",
+    iconName: "QrCode",
+    title: "Gửi hiện trạng 4 khu vực",
+    durationBadge: "~3 phút trên điện thoại",
+    summary: "Điền bảng hỏi ngắn gọn kèm ảnh chụp các góc phòng cần lưu ý.",
+    expandedDetail:
+      "Con cháu cùng ông bà trả lời biểu mẫu trực quan cho 4 khu vực (Phòng tắm, Cầu thang, Lối đi & Bếp, Phòng ngủ) và 3 câu hỏi vận động cơ bản ngay trên điện thoại mà không cần cài ứng dụng.",
+    deliverableOutput: "Hồ sơ hiện trạng không gian & thói quen sinh hoạt của hộ.",
+  },
+  {
+    stepNumber: "02",
+    iconName: "ClipboardCheck",
+    title: "Phân tích & xếp thứ tự ưu tiên",
+    durationBadge: "Phản hồi trong 24–48 giờ",
+    summary: "Đối chiếu bảng kiểm lão khoa và phân nhóm việc cần làm P1 – P2 – P3.",
+    expandedDetail:
+      "Nhóm đối chiếu từng chi tiết ngôi nhà với thói quen đi lại ngày – đêm của ông bà, sau đó trình Cố vấn chuyên môn Khoa Điều Dưỡng rà soát và ký duyệt trước khi xuất bản đồ.",
+    deliverableOutput: "Bản đồ nguy cơ theo từng phòng đã qua kiểm duyệt chuyên môn.",
+  },
+  {
+    stepNumber: "03",
+    iconName: "Compass",
+    title: "Nhận lộ trình & gợi ý vật tư vừa túi tiền",
+    durationBadge: "Khách quan, không ép mua",
+    summary: "Chỉ rõ kích thước, vị trí lắp, người phụ trách và khoảng giá thị trường.",
+    expandedDetail:
+      "Gia đình nhận bộ hướng dẫn dễ hiểu kèm thông số thiết bị thẩm mỹ và mức giá tham khảo minh bạch để tự mua tại cửa hàng gần nhà hoặc nhờ thợ quen lắp đặt trong một buổi cuối tuần.",
+    deliverableOutput: "Danh sách việc cần làm P1–P2–P3 kèm dự trù chi phí từng món.",
+  },
+  {
+    stepNumber: "04",
+    iconName: "PhoneCall",
+    title: "Gọi lại đồng hành sau 7–14 ngày",
+    durationBadge: "Theo dõi thực tế",
+    summary: "Kiểm tra độ vừa vặn sau lắp đặt và lắng nghe cảm nhận của ông bà.",
+    expandedDetail:
+      "Sau 1–2 tuần, nhóm chủ động liên hệ lại để hỏi thăm ông bà sử dụng tay vịn, đèn đêm có thuận tiện không và hướng dẫn tinh chỉnh những chi tiết nhỏ phát sinh.",
+    deliverableOutput: "Phiếu ghi nhận mức độ an tâm & hoàn thiện không gian sống.",
+  },
+];
+
+// Chặng 5 — Bảng việc cần làm P1-P2-P3 có bộ lọc tương tác
+export const DELIVERABLE_TASKS: DeliverableTaskItem[] = [
+  {
+    id: "p1-grab-bar",
+    priority: "P1",
+    priorityLabel: "P1 • Khẩn cấp",
+    timeframe: "Tuần đầu tiên",
+    room: "Phòng tắm & WC",
+    task: "Lắp tay vịn chữ L bề mặt nhám mờ cạnh bồn cầu và khu tắm đứng",
+    whyItMatters: "Tạo điểm tựa chịu lực vững chắc khi đứng lên ngồi xuống trên nền ẩm.",
+    assignee: "Con trai / Thợ điện nước gia đình",
+    estimatedBudget: "280.000đ – 450.000đ",
+    glossaryKey: "P1_P3",
+  },
+  {
+    id: "p1-bath-mat",
+    priority: "P1",
+    priorityLabel: "P1 • Khẩn cấp",
+    timeframe: "Tuần đầu tiên",
+    room: "Phòng tắm & WC",
+    task: "Đặt tấm lót cao su thoát nước bám sàn tại vùng ướt & trước cửa WC",
+    whyItMatters: "Khắc phục trực tiếp nguyên nhân sàn trơn xà phòng (chiếm 51,6% ca ngã).",
+    assignee: "Con gái / Con dâu đặt đúng kích thước sàn",
+    estimatedBudget: "120.000đ – 220.000đ",
+  },
+  {
+    id: "p2-stair-lights",
+    priority: "P2",
+    priorityLabel: "P2 • Quan trọng",
+    timeframe: "Trong 7–14 ngày",
+    room: "Cầu thang & Phòng ngủ",
+    task: "Gắn đèn LED cảm ứng ánh vàng dịu (2700K) dưới gầm giường và chân cầu thang",
+    whyItMatters: "Tự sáng dịu dẫn đường khi ông bà dậy đi vệ sinh lúc 2–4 giờ sáng.",
+    assignee: "Con cháu dán cố định (loại sạc pin/cắm điện gọn)",
+    estimatedBudget: "150.000đ – 270.000đ",
+  },
+  {
+    id: "p2-cord-clear",
+    priority: "P2",
+    priorityLabel: "P2 • Quan trọng",
+    timeframe: "Trong 7–14 ngày",
+    room: "Lối đi & Khu bếp",
+    task: "Đi nẹp bán nguyệt giấu dây điện sát tường & bỏ toàn bộ thảm vải trơn",
+    whyItMatters: "Mở thông thoáng trục đi lại ≥ 90 cm, xóa bẫy vấp khi nhấc chân thấp.",
+    assignee: "Cả gia đình dọn gọn cuối tuần",
+    estimatedBudget: "35.000đ – 80.000đ",
+  },
+  {
+    id: "p3-bedside-tray",
+    priority: "P3",
+    priorityLabel: "P3 • Bổ sung",
+    timeframe: "Tối ưu thói quen dài hạn",
+    room: "Phòng ngủ Ông Bà",
+    task: "Sắp xếp khay đầu giường ngang mặt nệm: kính lão, nước ấm, điện thoại",
+    whyItMatters: "Tránh rướn người xa hoặc bước xuống sàn trong bóng tối để tìm đồ.",
+    assignee: "Con cháu sắp xếp cùng Ông Bà",
+    estimatedBudget: "0đ (Tận dụng đồ sẵn có)",
+    glossaryKey: "ERGONOMIC_REACH",
+  },
+  {
+    id: "p3-kitchen-shelf",
+    priority: "P3",
+    priorityLabel: "P3 • Bổ sung",
+    timeframe: "Tối ưu thói quen dài hạn",
+    room: "Khu bếp",
+    task: "Hạ chén bát, hộp trà, gia vị dùng hằng ngày xuống ngăn tủ ngang thắt lưng",
+    whyItMatters: "Giúp ông bà tự pha trà, lấy chén mà không phải kiễng chân hay bắc ghế.",
+    assignee: "Gia đình sắp xếp lại ngăn tủ",
+    estimatedBudget: "0đ (Sắp xếp vùng tầm với)",
+    glossaryKey: "ERGONOMIC_REACH",
+  },
+];
+
+// Chặng 5 — Hồ sơ Bản đồ An toàn Mẫu (Tab chuyển đổi 4 phòng: Trước vs Sau cải tạo)
+export const SAMPLE_ROOM_DOSSIERS: SampleRoomDossier[] = [
+  {
+    slug: "bathroom",
+    roomName: "Phòng tắm & WC",
+    priority: "P1",
+    imageSrc: "/images/editorial/zone-bathroom.webp",
+    beforeHazards: [
+      "Gạch men bóng loáng khi dính nước xà phòng, trước cửa chỉ đặt tấm thảm vải dễ trượt.",
+      "Cạnh bồn cầu trống trơn; ông bà phải chống tay lên bồn rửa sứ hoặc nắm vòi sen nhựa khi đứng dậy.",
+    ],
+    afterSolutions: [
+      "Thanh vịn nhám mờ tiệp tông nội thất lắp đúng cao độ khuỷu tay ông bà cạnh bồn cầu và vách tắm.",
+      "Thảm thoát nước bám chặt mặt sàn kết hợp ghế gỗ chống nước gọn gàng cho ngày ông bà mỏi gối.",
+    ],
+    aestheticNote: "Giữ nguyên gạch ốp lát của gia đình, không đục phá tường, nhìn ấm như phòng tắm resort.",
+    estimatedRoomBudget: "400.000đ – 670.000đ vật tư",
+    suggestedAssignee: "Thực hiện trong 45 phút cuối tuần",
+  },
+  {
+    slug: "staircase",
+    roomName: "Cầu thang nhà phố",
+    priority: "P1",
+    imageSrc: "/images/editorial/zone-stairs.webp",
+    beforeHazards: [
+      "Bậc cầu thang gỗ/đá đồng màu từ trên xuống dưới, thiếu ánh sáng vào buổi chiều tối.",
+      "Tay vịn chỉ có một bên và bị ngắt quãng ngay khúc cua chiếu nghỉ dễ làm hụt tay.",
+    ],
+    afterSolutions: [
+      "Tay vịn gỗ tròn ấm áp chạy liền mạch xuyên suốt chiều dài cầu thang, bo tròn hai đầu an toàn.",
+      "Đèn hắt bậc ánh vàng dịu kèm dải nẹp chống trượt mảnh tạo đường viền nhận diện mép bậc rõ ràng.",
+    ],
+    aestheticNote: "Tôn vẻ sang trọng của cầu thang nhà phố đồng thời giúp mắt người lớn tuổi nhìn rõ từng bậc.",
+    estimatedRoomBudget: "250.000đ – 550.000đ vật tư",
+    suggestedAssignee: "Con cháu dán đèn & nẹp, thợ gia cố tay vịn",
+  },
+  {
+    slug: "kitchen-hallway",
+    roomName: "Lối đi & Khu bếp",
+    priority: "P2",
+    imageSrc: "/images/editorial/zone-kitchen-hallway.webp",
+    beforeHazards: [
+      "Dây điện ấm siêu tốc, quạt cây kéo ngang chân tường; thảm lau chân cửa bếp bị quăn mép.",
+      "Đồ khô, hộp trà buổi sáng của ông đặt ở kệ tủ trên cao phải rướn người mỗi khi lấy.",
+    ],
+    afterSolutions: [
+      "Hành lang đi lại rộng thoáng trên 90 cm, dây điện thu gọn vào nẹp tiệp màu chân tường.",
+      "Thảm dệt đế cao su siêu mỏng nằm phẳng sát gạch; kệ trà và chén bát dời về ngay tầm tay tự nhiên.",
+    ],
+    aestheticNote: "Căn bếp gọn gàng, sáng sủa hơn mà không tốn chi phí đóng lại tủ kệ.",
+    estimatedRoomBudget: "35.000đ – 180.000đ vật tư",
+    suggestedAssignee: "Gia đình tự hoàn thiện trong 30 phút",
+  },
+  {
+    slug: "bedroom",
+    roomName: "Phòng ngủ Ông Bà",
+    priority: "P2",
+    imageSrc: "/images/editorial/zone-bedroom.webp",
+    beforeHazards: [
+      "Công tắc đèn chính nằm sát cửa ra vào, cách xa đầu giường hơn 3 mét.",
+      "Đêm thức dậy ông bà phải bước đi trong tối hoặc khom người tìm dép, tìm kính dưới thấp.",
+    ],
+    afterSolutions: [
+      "Dải đèn cảm ứng giấu dưới thành giường tự bật ánh vàng êm dịu ngay khi bàn chân vừa chạm đất.",
+      "Tủ đầu giường cao ngang mặt nệm quy tụ đủ kính lão, bình giữ nhiệt nước ấm và điện thoại.",
+    ],
+    aestheticNote: "Ánh sáng gián tiếp dịu mắt giúp ông bà đi vệ sinh đêm an toàn và dễ ngủ lại ngay.",
+    estimatedRoomBudget: "120.000đ – 220.000đ vật tư",
+    suggestedAssignee: "Lắp đặt nhanh trong 15 phút, không khoan tường",
+  },
+];
+
+// Chặng 6 — 3 Gói dịch vụ thống nhất tên gọi & Bảng so sánh mở rộng
+export const SERVICE_PACKAGES: ServicePackage[] = [
+  {
+    id: "basic-99k",
+    name: "Gói Cơ Bản",
+    subtitle: "Tự rà soát nhanh trực tuyến qua mã QR",
+    priceVnd: 99000,
+    priceFormatted: "99.000đ",
+    unitLabel: "/ lượt đánh giá",
+    isRecommended: false,
+    features: [
+      "Điền biểu mẫu trực tuyến 4 khu vực trong khoảng 3 phút.",
+      "Nhận phiếu nhận diện các điểm nguy cơ phổ biến theo phòng.",
+      "Tài liệu hướng dẫn chuẩn để gia đình tự đối chiếu và sắp xếp lại nhà cửa.",
+    ],
+  },
+  {
+    id: "personalized-199k",
+    name: "Gói Cá Nhân Hóa",
+    statusBadge: "Khuyên dùng",
+    statusTone: "recommended",
+    subtitle: "Bản đồ an toàn P1–P2–P3 thiết kế riêng cho từng hộ",
+    priceVnd: 199000,
+    priceFormatted: "199.000đ",
+    unitLabel: "/ hồ sơ trọn gói",
+    isRecommended: true,
+    pilotNote:
+      "Miễn phí 0đ cho 15 hộ đăng ký chương trình thí điểm tại TP.HCM hiện nay.",
+    features: [
+      "Phân tích ảnh chụp & thói quen sinh hoạt riêng của ông bà dưới sự duyệt kiểm chuyên môn.",
+      "Bàn giao Bản đồ an toàn theo phòng & danh sách việc cần làm P1–P2–P3 rõ người phụ trách.",
+      "Gợi ý vật tư thẩm mỹ đúng ngân sách kèm cuộc gọi đồng hành sau 7–14 ngày.",
+    ],
+  },
+  {
+    id: "home-visit-299k",
+    name: "Gói Thăm Nhà 60 Phút",
+    statusBadge: "Triển khai khi đủ pháp lý",
+    statusTone: "status",
+    subtitle: "Khảo sát & đo đạc trực tiếp tại nhà phố TP.HCM",
+    priceVnd: 299000,
+    priceFormatted: "299.000đ",
+    unitLabel: "/ buổi khảo sát 60 phút",
+    isRecommended: false,
+    isExperimental: true,
+    legalNote:
+      "Mức giá tham chiếu từ 50% hộ lựa chọn trong khảo sát thăm dò (n=16); dự án chỉ mở thu phí gói này sau khi hoàn tất pháp nhân và nhân sự hiện trường.",
+    features: [
+      "Khảo sát trực tiếp 60 phút tại nhà trên cả 4 khu vực sinh hoạt.",
+      "Đo chiều cao lắp tay vịn, độ sáng bậc thang và trao đổi trực tiếp cùng ông bà.",
+      "Bàn giao trọn bộ Bản đồ P1–P2–P3 và gọi lại theo dõi sau 7–14 ngày.",
+    ],
+  },
+];
+
+export const PACKAGE_FEATURE_COMPARISON: PackageFeatureComparisonRow[] = [
+  {
+    feature: "Hình thức thu thập hiện trạng 4 phòng",
+    basic: "Biểu mẫu QR 3 phút",
+    personalized: "Biểu mẫu QR + Ảnh thực tế từng góc phòng",
+    homeVisit: "Đo đạc trực tiếp 60 phút tại nhà TP.HCM",
+  },
+  {
+    feature: "Sàng lọc vận động 3 câu hỏi CDC STEADI",
+    basic: "Tự đối chiếu cơ bản",
+    personalized: "Cá thể hóa theo sức khỏe & thói quen ông bà",
+    homeVisit: "Quan sát & trao đổi trực tiếp cùng ông bà",
+  },
+  {
+    feature: "Cố vấn Khoa Điều Dưỡng rà soát & duyệt hồ sơ",
+    basic: "Khung hướng dẫn chuẩn hóa",
+    personalized: "Duyệt 100% từng hồ sơ trước bàn giao",
+    homeVisit: "Duyệt 100% từng hồ sơ trước bàn giao",
+  },
+  {
+    feature: "Bản đồ theo phòng & Thứ tự ưu tiên P1–P2–P3",
+    basic: "Danh mục gợi ý chung",
+    personalized: "Chi tiết từng phòng, người làm & dự trù chi phí",
+    homeVisit: "Chi tiết từng phòng kèm vị trí đo đạc tại chỗ",
+  },
+  {
+    feature: "Gọi lại đồng hành sau 7–14 ngày",
+    basic: "—",
+    personalized: "Có (1–2 tuần sau bàn giao)",
+    homeVisit: "Có (1–2 tuần sau bàn giao)",
+  },
+  {
+    feature: "Trạng thái đăng ký hiện tại",
+    basic: "Trải nghiệm qua QR",
+    personalized: "Đang mở 15 suất Thí điểm Miễn phí (0đ)",
+    homeVisit: "Danh sách chờ (mở khi hoàn tất pháp lý)",
+  },
+];
+
+export const COMPETITOR_MATRIX: CompetitorRow[] = [
+  {
+    id: "cdc-steadi",
+    competitorGroup: "Tài liệu / Bảng kiểm miễn phí trên mạng",
+    strengths: "Có cơ sở khoa học, xem miễn phí",
+    weaknessesOrGap: "Chung chung, gia đình vẫn tự đoán nên sửa gì trước",
+    giaAnAdvantage: "Cá thể hóa đúng nhà phố Việt, chia rõ P1–P2–P3",
+  },
+  {
+    id: "equipment-shops",
+    competitorGroup: "Cửa hàng bán thiết bị & Thợ sửa nhà",
+    strengths: "Sẵn vật tư, thi công lắp đặt nhanh",
+    weaknessesOrGap: "Thiên về bán nhiều thiết bị, dễ mang cảm giác bệnh viện",
+    giaAnAdvantage: "Tư vấn độc lập không ép mua, giữ thẩm mỹ ấm cúng",
+  },
+  {
+    id: "home-care",
+    competitorGroup: "Dịch vụ người chăm sóc tại nhà",
+    strengths: "Có người đỡ đần sinh hoạt trực tiếp",
+    weaknessesOrGap: "Chi phí hàng triệu đồng/tháng, chưa sửa rủi ro sàn nhà",
+    giaAnAdvantage: "Gỡ bẫy trượt ngã tận gốc để ông bà tự chủ lâu dài",
+  },
+  {
+    id: "iot-fall-alert",
+    competitorGroup: "Camera / Thiết bị báo động khi ngã",
+    strengths: "Gửi cảnh báo nhanh khi sự cố xảy ra",
+    weaknessesOrGap: "Chi phí cao, chỉ báo động sau khi ông bà đã bị ngã",
+    giaAnAdvantage: "Chi phí nhẹ nhàng từ 99k–199k, ngăn cú ngã ngay từ đầu",
+  },
+];
+
+// Chặng 7 — Đội ngũ, Uy tín, Pháp lý & Minh bạch điều kiện thí điểm
+export const CIEN_TEAM_MEMBERS: TeamMember[] = [
+  {
+    code: "01",
+    department: "ĐIỀU PHỐI",
+    fullName: "Nguyễn Ngọc Thanh Mụi",
+    roleSummary: "Điều phối lộ trình & Mạng lưới đối tác",
+    expandedResponsibility:
+      "Quản lý tiến độ thí điểm 15 hộ gia đình và kiểm soát nguyên tắc minh bạch với các đơn vị cung ứng vật tư.",
+  },
+  {
+    code: "02",
+    department: "CHUYÊN MÔN",
+    fullName: "Lê Mỹ Duyên",
+    roleSummary: "Chuẩn hóa bảng kiểm đánh giá 4 khu vực",
+    expandedResponsibility:
+      "Phối hợp cùng Cố vấn Khoa Điều Dưỡng biên soạn bộ câu hỏi sàng lọc vận động và tiêu chí phân loại P1–P2–P3.",
+  },
+  {
+    code: "03",
+    department: "TRUYỀN THÔNG",
+    fullName: "Phạm Ngọc Bảo Châu",
+    roleSummary: "Khảo sát hộ gia đình & Kết nối cộng đồng",
+    expandedResponsibility:
+      "Lắng nghe tâm lý người cao tuổi, đồng hành giải thích cùng gia đình và kết nối câu lạc bộ hưu trí địa phương.",
+  },
+  {
+    code: "04",
+    department: "CÔNG NGHỆ",
+    fullName: "Trần Thị Hải Vân",
+    roleSummary: "Hệ thống biểu mẫu QR & Bảo mật dữ liệu",
+    expandedResponsibility:
+      "Vận hành luồng tiếp nhận trực tuyến 3 phút và phân quyền lưu trữ bảo mật hồ sơ hộ gia đình.",
+  },
+];
+
+export const PILOT_RECIPROCAL_CONDITIONS = {
+  whatFamilyReceives: [
+    "Miễn phí 100% gói đánh giá & Bản đồ an toàn P1–P2–P3 cá nhân hóa (tương đương Gói Cá Nhân Hóa 199.000đ).",
+    "Hồ sơ được Cố vấn chuyên môn Khoa Điều Dưỡng ĐH Văn Lang trực tiếp rà soát trước khi gửi.",
+    "Hoàn toàn tự quyết định việc mua sắm/sửa chữa — không có bất kỳ ràng buộc mua thiết bị nào.",
+  ],
+  whatFamilyContributes: [
+    "Gia đình có người thân từ 60 tuổi trở lên đang sinh hoạt tại nhà ở TP.HCM. Nhóm ưu tiên các khu vực lân cận cơ sở chính Trường Đại học Văn Lang; địa bàn cụ thể sẽ được xác nhận trước khi tuyển hộ.",
+    "Dành 5–10 phút chia sẻ phản hồi thực tế khi nhóm gọi lại sau 7–14 ngày để giúp nhóm hoàn thiện quy trình.",
+    "Đồng ý cho nhóm ghi nhận kết quả cải thiện đã được ẩn danh hoàn toàn (xóa tên, số điện thoại, địa chỉ) phục vụ báo cáo học thuật.",
+  ],
+};
+
+export const SOCIAL_PROOF_SLOTS = [
+  {
+    id: "slot-household",
+    category: "Phản hồi từ hộ gia đình thí điểm",
+    statusLabel: "Chưa có dữ liệu thí điểm",
+    placeholderNote:
+      "Khung dành riêng cho chia sẻ thực tế và hình ảnh góc nhà trước – sau của các hộ tham gia đợt thí điểm đầu tiên (chỉ đăng tải khi có văn bản đồng ý của gia đình, tuyệt đối không sử dụng nhận xét giả lập).",
+  },
+  {
+    id: "slot-advisor",
+    category: "Nhận định từ Cố vấn chuyên môn Điều dưỡng",
+    statusLabel: "Chưa có trích dẫn chính thức",
+    placeholderNote:
+      "Khung trích dẫn ý kiến chuyên môn từ giảng viên / cố vấn Khoa Điều Dưỡng – Trường Đại học Văn Lang trực tiếp giám sát bảng kiểm của nhóm CIEN.",
+  },
+];
+
+// Chặng 8 — Câu hỏi thường gặp (Ngắn gọn, ấm áp, không lặp lại khẩu hiệu)
+export const EDITORIAL_FAQ_ITEMS: EditorialFaqItem[] = [
+  {
+    id: "aesthetic-no-hospital",
+    number: "01",
+    question:
+      "Lắp tay vịn hay chống trượt có phải đục phá tường gạch và làm nhà trông giống bệnh viện không?",
+    answer:
+      "Không cần đục phá kết cấu phòng. Gia An ưu tiên các chi tiết hài hòa với nội thất gia đình: thanh vịn bề mặt nhám mờ hoặc vân gỗ ấm, đèn cảm ứng ánh vàng dịu giấu dưới gầm giường, và tấm lót thoát nước tiệp màu gạch lát để ngôi nhà vẫn giữ nguyên vẻ ấm cúng thân thuộc.",
+  },
+  {
+    id: "elder-psychology",
+    number: "02",
+    question:
+      "Ông bà ở nhà rất ngại thay đổi và sợ cảm giác 'mình đã già yếu' — nên thuyết phục thế nào?",
+    answer:
+      "Trong khảo sát thăm dò (n=16), có 18,8% hộ gặp đúng trăn trở này. Vì vậy, hồ sơ của Gia An không dùng giọng điệu 'cảnh báo bệnh tật' mà tiếp cận như việc nâng cấp tiện nghi sinh hoạt: giữ nguyên chiếc ghế ông quen ngồi, chỉ dọn thoáng lối đi 90 cm và đưa kệ trà, kính lão về vừa tầm tay để ông bà tự chủ thoải mái hơn.",
+  },
+  {
+    id: "timeline-process",
+    number: "03",
+    question:
+      "Từ lúc gửi thông tin đến khi nhận Bản đồ P1–P2–P3 mất bao lâu?",
+    answer:
+      "Bạn chỉ mất khoảng 3 phút để điền thông tin và đính kèm ảnh 4 khu vực trên điện thoại. Sau khi Cố vấn Điều dưỡng rà soát, Bản đồ an toàn sẽ được gửi tới gia đình trong vòng 24–48 giờ. Các hạng mục cấp thiết (P1) thường chỉ mất một buổi cuối tuần để lắp đặt xong.",
+  },
+  {
+    id: "material-cost",
+    number: "04",
+    question:
+      "Chi phí mua vật tư thực tế để sửa theo bản đồ khoảng bao nhiêu tiền?",
+    answer:
+      "Nhiều hạng mục P3 (sắp xếp lại tủ đầu giường, hạ kệ bếp vừa tầm tay) tốn 0đ. Với các món cần mua thêm, mức giá thị trường rất vừa phải: nẹp gọn dây điện hoặc thảm bám sàn khoảng 35.000đ – 220.000đ, đèn cảm ứng dẫn lối đêm 150.000đ – 270.000đ, thanh tay vịn chịu lực nhà tắm 280.000đ – 450.000đ.",
+  },
+  {
+    id: "equipment-neutrality",
+    number: "05",
+    question:
+      "Gia An có bán kèm thiết bị hay bắt buộc gọi thợ của dự án không?",
+    answer:
+      "Hoàn toàn không. Hồ sơ ghi rõ quy cách kỹ thuật và khoảng giá tham khảo để gia đình chủ động tự mua ở bất kỳ đâu hoặc nhờ thợ quen lắp đặt. Khi gia đình muốn nhờ đơn vị liên kết lắp trọn gói ngang giá niêm yết, mức phí hoa hồng đối tác (5–10%) luôn được công khai rõ ràng.",
+  },
+  {
+    id: "medical-boundary",
+    number: "06",
+    question:
+      "Khi nào gia đình cần đưa ông bà đi khám bác sĩ thay vì chỉ cải tạo không gian nhà?",
+    answer:
+      "Cải tạo nhà giúp gỡ bỏ bẫy trượt ngã vật lý, nhưng không thay thế khám chữa bệnh. Nếu ông bà có một trong 4 dấu hiệu: té va đập vùng đầu, có cơn choáng ngất, yếu liệt tay chân hoặc té ngã lặp lại nhiều lần, gia đình cần đưa ông bà đến cơ sở y tế chuyên khoa ngay.",
+  },
+];
+
+// Chặng 9 — Bước 1 Tương tác 15 giây trong Form Đăng ký 2 bước
+export const HOUSE_TYPE_OPTIONS = [
+  { id: "townhouse", label: "Nhà phố nhiều tầng (có cầu thang)" },
+  { id: "ground-house", label: "Nhà trệt / Nhà cấp 4" },
+  { id: "apartment", label: "Căn hộ chung cư" },
+];
+
+export const QUICK_RISK_OPTIONS: QuickRiskOption[] = [
+  {
+    id: "wet-bathroom",
+    label: "Nhà tắm sàn trơn / chưa có tay vịn",
+    priorityWeight: "P1",
+    zoneHint: "Phòng tắm & WC (Ưu tiên P1)",
+  },
+  {
+    id: "steep-stairs",
+    label: "Cầu thang hoặc bậc thềm dốc, thiếu sáng",
+    priorityWeight: "P1",
+    zoneHint: "Cầu thang & Bậc thềm (Ưu tiên P1)",
+  },
+  {
+    id: "night-toileting",
+    label: "Ông bà hay thức dậy đi vệ sinh ban đêm",
+    priorityWeight: "P2",
+    zoneHint: "Ánh sáng dẫn lối Phòng ngủ → WC (Ưu tiên P2)",
+  },
+  {
+    id: "cluttered-walkway",
+    label: "Lối đi vướng dây điện, thảm chùi chân dễ trượt",
+    priorityWeight: "P2",
+    zoneHint: "Trục di chuyển Lối đi & Bếp (Ưu tiên P2)",
+  },
+  {
+    id: "alone-daytime",
+    label: "Ông bà thường ở nhà một mình vào ban ngày",
+    priorityWeight: "P1",
+    zoneHint: "Rà soát đồng bộ các điểm tựa tự chủ ban ngày",
+  },
+];
+
+// ============================================================================
+// DỮ LIỆU ĐẦY ĐỦ 100% TỪ 32 SLIDES DÀNH CHO TRANG HỒ SƠ ĐỐI TÁC (/doi-tac)
+// ============================================================================
+
 export const INITIAL_DEMAND_SURVEY: SurveyBarItem[] = [
   {
     id: "transparent-pricing",
     label: "Muốn gợi ý thiết bị kèm giá minh bạch",
     percent: 81.3,
     percentFormatted: "81,3%",
-    ratioNote: "13/16 hộ đồng thuận",
+    ratioNote: "13/16 hộ — khảo sát thăm dò, n=16",
     expandedInsight:
       "Gia đình mong muốn được chỉ dẫn đúng chủng loại thiết bị đạt chuẩn an toàn kèm khoảng giá công khai để tránh mua nhầm hoặc bị báo giá quá cao.",
   },
@@ -242,7 +768,7 @@ export const INITIAL_DEMAND_SURVEY: SurveyBarItem[] = [
     label: "Người cao tuổi đi không vững hoặc sợ ngã",
     percent: 80.0,
     percentFormatted: "80,0%",
-    ratioNote: "12/15 câu trả lời",
+    ratioNote: "12/15 câu trả lời — khảo sát thăm dò, n=15",
     expandedInsight:
       "Tâm lý sợ ngã khiến người cao tuổi thu mình, hạn chế đi lại — vô tình làm khối cơ suy yếu nhanh hơn và càng làm tăng nguy cơ ngã thật.",
   },
@@ -251,16 +777,16 @@ export const INITIAL_DEMAND_SURVEY: SurveyBarItem[] = [
     label: "Gia đình có người cao tuổi từng té ngã",
     percent: 75.0,
     percentFormatted: "75,0%",
-    ratioNote: "12/16 hộ gia đình",
+    ratioNote: "12/16 hộ — khảo sát thăm dò, n=16",
     expandedInsight:
-      "3 trên 4 hộ khảo sát đã từng chứng kiến ông bà bị ngã, cho thấy rủi ro hiện hữu rất sát sườn trong các gia đình đô thị.",
+      "3 trên 4 hộ trong mẫu thăm dò từng chứng kiến ông bà bị ngã, phản ánh mức độ hiện hữu sát sườn của rủi ro tại nhà.",
   },
   {
     id: "turnkey-at-par",
     label: "Muốn mua / thi công trọn gói ngang giá",
     percent: 62.5,
     percentFormatted: "62,5%",
-    ratioNote: "10/16 hộ quan tâm",
+    ratioNote: "10/16 hộ — khảo sát thăm dò, n=16",
     expandedInsight:
       "Con cháu bận rộn đánh giá cao mạng lưới kết nối sẵn đơn vị cung cấp & lắp đặt uy tín với chi phí ngang giá thị trường.",
   },
@@ -269,16 +795,15 @@ export const INITIAL_DEMAND_SURVEY: SurveyBarItem[] = [
     label: "Chưa cải thiện vì không biết sửa gì trước",
     percent: 37.5,
     percentFormatted: "37,5%",
-    ratioNote: "6/16 hộ bế tắc",
+    ratioNote: "6/16 hộ — khảo sát thăm dò, n=16",
     expandedInsight:
-      "Rào cản nhận thức lớn nhất: có quá nhiều thứ trong nhà khiến gia đình bối rối không biết hạng mục nào mới thực sự cấp bách nhất.",
+      "Rào cản nhận thức lớn nhất khiến các nỗ lực sửa nhà bị trì hoãn: thiếu bảng xếp hạng ưu tiên rõ ràng.",
   },
 ];
 
 export const SURVEY_SAMPLE_FOOTNOTE =
-  "Mẫu thăm dò ban đầu (n=16, một số câu n=15); dùng để xác định nhu cầu trọng tâm cho giai đoạn thí điểm.";
+  "Khảo sát thăm dò ban đầu của nhóm CIEN (n=16, một số câu n=15; phân bổ đều 33,3% ở mỗi nhóm tuổi 60–69, 70–79 và ≥80 tuổi) dùng để định hình giả thuyết cho giai đoạn thí điểm 15 hộ.";
 
-// Slide 09: Rào cản thực tế từ khảo sát
 export const FAMILY_DIY_EFFORTS = [
   { label: "Dọn vật cản, dây điện", percent: 50.0, percentFormatted: "50,0%" },
   { label: "Lắp tay vịn hỗ trợ", percent: 43.8, percentFormatted: "43,8%" },
@@ -313,208 +838,30 @@ export const BARRIERS_TO_IMPROVEMENT = [
   },
 ];
 
-export const MARKET_OPPORTUNITY_CALLOUT =
-  "Cơ hội thị trường: Chuyển mối lo rời rạc thành danh sách hành động rõ thứ tự ưu tiên.";
-
-// Slide 10: Khách hàng mục tiêu - 3 vai trò
 export const CUSTOMER_ROLES: CustomerRole[] = [
   {
     step: "1",
     metricBadge: "≥ 60 tuổi",
-    roleTitle: "1. Người hưởng lợi",
+    roleTitle: "1. Người thụ hưởng trực tiếp",
     slideSummary: "Người cao tuổi sống tại nhà, cùng chọn giải pháp phù hợp.",
     expandedPersona:
-      "Ông bà cần cảm giác được tôn trọng trong chính ngôi nhà mình — giải pháp phải tinh tế, gọn gàng, không biến tổ ấm thành không gian bệnh viện lạnh lẽo.",
+      "Ông bà cần cảm giác được tôn trọng trong chính ngôi nhà mình — giải pháp phải tinh tế, không áp đặt hình ảnh bệnh viện.",
   },
   {
     step: "2",
-    metricBadge: "68,8%",
-    roleTitle: "2. Người tìm hiểu",
-    slideSummary: "Con cháu tìm kiếm dịch vụ uy tín trên Zalo, mạng xã hội.",
+    metricBadge: "68,8% (n=16)",
+    roleTitle: "2. Người chủ động tìm hiểu",
+    slideSummary: "Con cháu tìm kiếm dịch vụ uy tín qua Zalo, mạng xã hội.",
     expandedPersona:
-      "Người con/cháu chủ động tra cứu giải pháp chăm sóc cha mẹ trên Zalo, Facebook; ưu tiên đơn vị có nền tảng học thuật Điều dưỡng đáng tin cậy.",
+      "Con cháu đi làm tra cứu giải pháp trên Zalo/MXH (khảo sát thăm dò, n=16) và đặt niềm tin vào nền tảng học thuật Điều dưỡng.",
   },
   {
     step: "3",
-    metricBadge: "66,7%",
-    roleTitle: "3. Người chi trả",
-    slideSummary: "Người thân duyệt ngân sách khi thấy quy trình và giá minh bạch.",
+    metricBadge: "66,7% (n=15)",
+    roleTitle: "3. Người quyết định chi trả",
+    slideSummary: "Duyệt ngân sách khi thấy quy trình và bảng giá minh bạch.",
     expandedPersona:
-      "Người nắm tài chính gia đình sẵn sàng phê duyệt ngay khi thấy quy trình 4 bước rõ ràng, cố vấn chuyên môn kiểm duyệt và bảng giá niêm yết không mập mờ.",
-  },
-];
-
-export const INITIAL_MARKET_BANNER =
-  "Thị trường khởi đầu: Hộ gia đình tại TP.HCM có người cao tuổi đang sinh hoạt tại nhà.";
-
-// Slide 12 & 13 & 14: Giải pháp & Quy trình 4 bước
-export const SOLUTION_POSITIONING = {
-  statement:
-    "“Biến câu hỏi ‘không biết bắt đầu từ đâu’ thành bản kế hoạch an toàn rõ ràng theo điều kiện từng gia đình.”",
-  pillars: ["Đúng điểm nguy cơ", "Đúng thứ tự P1–P3", "Theo dõi 7–14 ngày"],
-  deliverablesSummary: [
-    "Bản đồ theo phòng",
-    "Danh sách việc cần làm",
-    "Người phụ trách",
-    "Lịch kiểm tra lại",
-  ],
-};
-
-export const WORKFLOW_STEPS: WorkflowStep[] = [
-  {
-    stepNumber: "01",
-    title: "Đánh giá 4 khu vực",
-    slideSummary: "Quét QR, điền biểu mẫu trực quan.",
-    expandedDetail:
-      "Gia đình quét mã QR thông minh trên Zalo hoặc tờ rơi, trả lời bảng hỏi trực quan cho 4 khu vực (WC, Cầu thang, Bếp & Lối đi, Phòng ngủ) kèm ảnh chụp thực tế trong khoảng 3 phút.",
-    durationBadge: "~3 phút trực tuyến",
-  },
-  {
-    stepNumber: "02",
-    title: "Xác định ưu tiên",
-    slideSummary: "Cố vấn duyệt, phân loại P1–P2–P3.",
-    expandedDetail:
-      "Dữ liệu hộ gia đình được đối chiếu theo bảng kiểm chuẩn hóa và bắt buộc trình Cố vấn chuyên môn Điều dưỡng rà soát, phân tầng rõ hạng mục P1, P2, P3.",
-    durationBadge: "100% cố vấn duyệt",
-  },
-  {
-    stepNumber: "03",
-    title: "Đề xuất thiết bị",
-    slideSummary: "Gợi ý giải pháp đúng ngân sách hộ.",
-    expandedDetail:
-      "Bàn giao Bản đồ an toàn theo phòng kèm gợi ý chủng loại thiết bị và khoảng giá tham khảo khách quan, phù hợp đúng điều kiện tài chính và cấu trúc từng căn nhà.",
-    durationBadge: "Trung lập & minh bạch",
-  },
-  {
-    stepNumber: "04",
-    title: "Theo dõi 7–14 ngày",
-    slideSummary: "Gọi lại ghi nhận mức độ hoàn thành.",
-    expandedDetail:
-      "Sau 7–14 ngày bàn giao, nhóm chủ động gọi điện đồng hành cùng gia đình để ghi nhận tiến độ lắp đặt/sửa đổi thực tế và tháo gỡ vướng mắc phát sinh.",
-    durationBadge: "Đồng hành sau bàn giao",
-  },
-];
-
-export const QR_TOOL_HIGHLIGHTS = [
-  {
-    title: "Đăng ký trong 3 phút",
-    description:
-      "Con cháu quét mã QR trên tờ rơi hoặc Zalo để bắt đầu ngay mà không cần cài đặt ứng dụng phức tạp.",
-  },
-  {
-    title: "Ghi nhận thực tế theo phòng",
-    description:
-      "Biểu mẫu hỏi trực quan 4 khu vực trọng yếu trong nhà, hỗ trợ đính kèm ảnh chụp thực tế nếu cần.",
-  },
-  {
-    title: "Tối ưu chi phí nhân rộng",
-    description:
-      "Chuẩn hóa luồng thu thập thông tin giúp phục vụ nhiều hộ cùng lúc với chi phí vận hành cực thấp.",
-  },
-];
-
-// Slide 15: Sản phẩm bàn giao cốt lõi P1-P2-P3
-export const PRIORITY_SYSTEM_SPECS: PriorityLevelSpec[] = [
-  {
-    code: "P1",
-    title: "P1 • Ưu tiên xử lý sớm",
-    badgeText: "Xử lý ngay trong tuần đầu",
-    slideExample: "Xử lý sàn nhà tắm trơn ướt, bổ sung tay vịn chắc chắn.",
-    expandedObjective:
-      "Tập trung triệt tiêu ngay những mối nguy trực tiếp có xác suất gây trượt ngã chấn thương nặng cao nhất tại khu vực ẩm ướt và bậc cao.",
-    concreteChecklist: [
-      {
-        room: "Nhà tắm & WC",
-        task: "Lắp thanh tay vịn inox nhám chữ L chịu lực cạnh bồn cầu & vòi sen",
-        assignee: "Anh Minh (Con trai) liên hệ thợ khoan vít nở",
-        estimatedBudget: "280.000đ – 450.000đ",
-      },
-      {
-        room: "Nhà tắm & WC",
-        task: "Trải thảm cao su thoát nước chống trượt cố định khu vực sàn ướt",
-        assignee: "Chị Lan (Con dâu) đặt mua theo kích thước sàn",
-        estimatedBudget: "120.000đ – 220.000đ",
-      },
-    ],
-  },
-  {
-    code: "P2",
-    title: "P2 • Cần cải thiện tiếp theo",
-    badgeText: "Hoàn thiện trong 7–14 ngày",
-    slideExample: "Lắp đèn cảm ứng ban đêm, dọn gọn dây điện lối đi.",
-    expandedObjective:
-      "Đảm bảo trục giao thông di chuyển ngày và đêm của ông bà luôn đủ ánh sáng dẫn hướng, không còn bẫy vấp từ dây điện hay thảm vải xô lệch.",
-    concreteChecklist: [
-      {
-        room: "Cầu thang & Hành lang",
-        task: "Gắn bộ 3 đèn LED cảm ứng chuyển động ánh sáng vàng ấm chân cầu thang",
-        assignee: "Anh Minh dán cố định tại bậc đầu, chiếu nghỉ, bậc cuối",
-        estimatedBudget: "150.000đ – 270.000đ",
-      },
-      {
-        room: "Bếp & Lối đi",
-        task: "Đi nẹp bán nguyệt cố định dây điện quạt/ấm nước & bỏ thảm vải trơn",
-        assignee: "Cả gia đình cùng dọn gọn cuối tuần",
-        estimatedBudget: "35.000đ – 80.000đ",
-      },
-    ],
-  },
-  {
-    code: "P3",
-    title: "P3 • Lên kế hoạch tối ưu",
-    badgeText: "Tối ưu tiện nghi dài hạn",
-    slideExample: "Sắp xếp vật dụng thiết yếu trong tầm với tại phòng ngủ.",
-    expandedObjective:
-      "Tinh chỉnh thói quen sắp đặt nội thất vừa tầm tay với tự nhiên, giúp người cao tuổi duy trì sự độc lập, thoải mái lâu dài mà không phải cúi sâu hay kiễng chân.",
-    concreteChecklist: [
-      {
-        room: "Phòng ngủ Ông Bà",
-        task: "Bố trí khay đầu giường ngang mặt nệm đặt sẵn kính lão, bình nước ấm, điện thoại",
-        assignee: "Chị Lan cùng Bà sắp xếp theo thói quen thuận tay",
-        estimatedBudget: "0đ (Tối ưu đồ sẵn có)",
-      },
-      {
-        room: "Khu vực Bếp",
-        task: "Hạ kệ chén bát, hộp trà dùng mỗi sáng xuống ngăn tủ tầm ngang ngực – thắt lưng",
-        assignee: "Gia đình sắp xếp lại ngăn tủ bếp",
-        estimatedBudget: "0đ (Sắp xếp công thái học)",
-      },
-    ],
-  },
-];
-
-export const PRIORITY_MEDICAL_DISCLAIMER =
-  "P1–P2–P3 là thứ tự ưu tiên cải thiện môi trường sống, không phải phân loại cấp cứu y khoa.";
-
-// Slide 16 & 17: Phân tích đối thủ cạnh tranh
-export const COMPETITOR_MATRIX: CompetitorRow[] = [
-  {
-    id: "cdc-steadi",
-    competitorGroup: "Bảng kiểm miễn phí (CDC STEADI)",
-    strengths: "Khoa học, miễn phí",
-    weaknessesOrGap: "Chung chung, tự đoán việc làm trước",
-    giaAnAdvantage: "Cá thể hóa từng hộ, xếp P1–P3",
-  },
-  {
-    id: "home-care",
-    competitorGroup: "Dịch vụ chăm sóc tại nhà",
-    strengths: "Có người hỗ trợ sinh hoạt",
-    weaknessesOrGap: "Chi phí cao, không cải tạo nhà",
-    giaAnAdvantage: "Phòng ngừa gốc từ không gian",
-  },
-  {
-    id: "equipment-shops",
-    competitorGroup: "Cửa hàng thiết bị / thi công",
-    strengths: "Sẵn hàng, lắp đặt nhanh",
-    weaknessesOrGap: "Thiên về bán hàng, thiếu y khoa",
-    giaAnAdvantage: "Tư vấn khách quan, công khai giá",
-  },
-  {
-    id: "iot-fall-alert",
-    competitorGroup: "Thiết bị IoT cảnh báo ngã",
-    strengths: "Báo động khi xảy ra ngã",
-    weaknessesOrGap: "Đắt tiền, chỉ báo sau khi đã ngã",
-    giaAnAdvantage: "Chi phí từ 99k, ngăn ngã từ đầu",
+      "Người nắm tài chính gia đình (khảo sát thăm dò, n=15) sẵn sàng chi trả khi thấy rõ đầu ra P1–P3 và báo giá không mập mờ.",
   },
 ];
 
@@ -528,133 +875,23 @@ export const DEEP_COMPETITOR_CARDS: DeepCompetitorCard[] = [
   },
   {
     categoryTag: "ĐỐI THỦ THAY THẾ",
-    title: "Chăm sóc viên & IoT",
-    highlightIssue: "Chi phí duy trì hàng triệu/tháng.",
+    title: "Chăm sóc viên & Thiết bị IoT",
+    highlightIssue: "Chi phí duy trì cao, xử lý phần ngọn.",
     detail:
-      "Xử lý phần ngọn hoặc chỉ phát tín hiệu sau khi tai nạn đã xảy ra, không triệt tiêu rủi ro gốc từ mặt sàn nhà trơn trượt.",
+      "Tốn hàng triệu đồng mỗi tháng hoặc chỉ phát cảnh báo sau khi tai nạn đã xảy ra, chưa triệt tiêu rủi ro gốc từ mặt sàn trơn trượt.",
   },
   {
-    categoryTag: "KHOẢNG TRỐNG CHÚNG TÔI NẮM GIỮ",
-    title: "Tư vấn Điều dưỡng Độc lập",
-    highlightIssue: "Giá dễ tiếp cận (99k–199k).",
+    categoryTag: "VỊ THẾ ĐỘC LẬP CỦA GIA AN",
+    title: "Tư vấn Điều dưỡng Trung lập",
+    highlightIssue: "Chi phí tiếp cận thấp (99.000đ – 199.000đ).",
     detail:
-      "Cá thể hóa thứ tự P1–P3 cho từng ngôi nhà Việt, giữ vị thế trung lập hoàn toàn với nhà bán thiết bị.",
+      "Cá thể hóa thứ tự P1–P3 cho từng ngôi nhà phố Việt Nam, giữ vị thế trung lập hoàn toàn với nhà bán thiết bị.",
     isGiaAn: true,
   },
 ];
 
 export const COOPETITION_STRATEGY_BANNER =
-  "Chiến lược hợp tác: Biến cửa hàng thiết bị và đội thi công từ đối thủ gián tiếp thành đối tác phân phối.";
-
-// Slide 18 & 19: Chuyên môn Điều dưỡng & Pháp lý
-export const CLINICAL_GOVERNANCE_RULES = [
-  {
-    title: "Phạm vi sinh viên thực hiện",
-    slideSummary:
-      "Quan sát 4 khu vực, ghi nhận 3 câu hỏi sàng lọc CDC STEADI.",
-    expandedDetail:
-      "Sinh viên Điều dưỡng thực hiện thu thập dữ liệu môi trường chuẩn hóa tại 4 không gian sống và ghi nhận bộ 3 câu hỏi sàng lọc nguy cơ té ngã CDC STEADI (tiền sử ngã trong 12 tháng, cảm giác đi đứng không vững, nỗi lo sợ té ngã).",
-    isRedFlag: false,
-  },
-  {
-    title: "Bắt buộc giám sát chuyên môn",
-    slideSummary:
-      "Mọi báo cáo đều được cố vấn chuyên môn duyệt trước khi gửi.",
-    expandedDetail:
-      "Quy trình kiểm soát chất lượng 100%: không một bản đồ an toàn hay khuyến nghị P1–P3 nào được gửi tới gia đình khi chưa có chữ ký/xác nhận phê duyệt từ Cố vấn chuyên môn Điều dưỡng.",
-    isRedFlag: false,
-  },
-  {
-    title: "Không thay thế khám chữa bệnh",
-    slideSummary:
-      "Chuyển khám ngay nếu chấn thương đầu, ngất, yếu liệt, té lặp lại.",
-    expandedDetail:
-      "Tuân thủ nghiêm ngặt đạo đức hành nghề: nếu phát hiện dấu hiệu cờ đỏ y khoa (chấn thương đầu, cơn ngất, yếu liệt vận động, té ngã tái diễn nhiều lần), lập tức hướng dẫn gia đình đưa người cao tuổi đến cơ sở y tế chuyên khoa.",
-    isRedFlag: true,
-  },
-];
-
-export const LEGAL_COMPLIANCE_PILLARS = [
-  {
-    lawTitle: "Luật Khám bệnh, chữa bệnh 2023",
-    slideSummary:
-      "Định vị tư vấn môi trường sống, không chẩn đoán hay điều trị.",
-    expandedDetail:
-      "Hoạt động đúng hành lang pháp lý là dịch vụ tư vấn an toàn không gian sinh hoạt gia đình; tuyệt đối không thực hiện chẩn đoán bệnh lý, kê đơn thuốc hay can thiệp lâm sàng.",
-  },
-  {
-    lawTitle: "Nghị định 13/2023/NĐ-CP",
-    slideSummary:
-      "100% có văn bản đồng thuận và bảo mật dữ liệu cá nhân.",
-    expandedDetail:
-      "Mọi hộ gia đình đều xác nhận văn bản đồng thuận (Informed Consent) trước khi cung cấp thông tin và hình ảnh nhà ở; dữ liệu cá nhân được phân quyền lưu trữ bảo mật nghiêm ngặt.",
-  },
-  {
-    lawTitle: "Pháp nhân & Hợp đồng minh bạch",
-    slideSummary:
-      "Đăng ký kinh doanh trước thu phí; công khai hoa hồng đối tác.",
-    expandedDetail:
-      "Hoàn tất đăng ký pháp nhân kinh doanh hợp lệ trước khi thương mại hóa thu phí (Tháng 5); công khai minh bạch 100% mức hoa hồng liên kết thiết bị (5–10%) để bảo vệ niềm tin khách hàng.",
-  },
-];
-
-// Slide 21 & 22: Sản phẩm & Chính sách giá + WTP
-export const SERVICE_PACKAGES: ServicePackage[] = [
-  {
-    id: "basic-99k",
-    badge: "CƠ BẢN • TỰ ĐÁNH GIÁ",
-    name: "Gói Cơ Bản",
-    subtitle: "Đánh giá số hóa nhanh qua QR",
-    priceVnd: 99000,
-    priceFormatted: "99.000đ",
-    unitLabel: "/ lượt đánh giá",
-    isFlagship: false,
-    features: [
-      "Quét QR, điền biểu mẫu trực tuyến trong 3 phút.",
-      "Nhận báo cáo nhận diện nguy cơ cơ bản tại 4 khu vực.",
-      "Gia đình tự xem hướng dẫn và chủ động cải thiện.",
-    ],
-    expandedValueNote:
-      "Phù hợp cho gia đình muốn rà soát bước đầu các điểm rủi ro phổ biến với mức chi phí tiết kiệm nhất.",
-  },
-  {
-    id: "personalized-199k",
-    badge: "CÁ NHÂN HÓA • CHỦ LỰC",
-    name: "Gói Cá Nhân Hóa",
-    subtitle: "Được lựa chọn nhiều nhất cho gói trực tuyến",
-    priceVnd: 199000,
-    priceFormatted: "199.000đ",
-    unitLabel: "/ hồ sơ trọn gói",
-    isFlagship: true,
-    features: [
-      "Rà soát hồ sơ cá thể hóa dưới giám sát chuyên môn 100%.",
-      "Bàn giao Bản đồ nhà theo phòng & thứ tự ưu tiên P1–P2–P3.",
-      "Gợi ý thiết bị đúng ngân sách & gọi lại theo dõi sau 7–14 ngày.",
-    ],
-    expandedValueNote:
-      "Giải pháp chủ lực kết hợp trọn vẹn chuyên môn Điều dưỡng, cá thể hóa từng căn nhà và sự đồng hành sát sao sau bàn giao.",
-  },
-  {
-    id: "home-visit-299k",
-    badge: "THĂM NHÀ • THỬ NGHIỆM",
-    name: "Gói Thăm Nhà 60 Phút",
-    subtitle: "Khảo sát trực tiếp tại hộ gia đình",
-    priceVnd: 299000,
-    priceFormatted: "299.000đ",
-    unitLabel: "/ buổi khảo sát 60 phút",
-    isFlagship: false,
-    isExperimental: true,
-    legalNote:
-      "Mức giá 299.000đ dựa trên 50% khảo sát chọn; chỉ thương mại hóa sau khi hoàn tất điều kiện chuyên môn và pháp lý (áp dụng cọc 30% khi triển khai).",
-    features: [
-      "Khảo sát trực tiếp 60 phút tại nhà trên cả 4 khu vực.",
-      "Tư vấn trực quan tại chỗ cùng gia đình kèm báo cáo P1–P3.",
-      "Triển khai thương mại khi đủ nhân sự chuyên môn và pháp lý.",
-    ],
-    expandedValueNote:
-      "Đáp ứng nhu cầu được khảo sát tận nơi của các gia đình có cấu trúc nhà phố phức tạp tại TP.HCM.",
-  },
-];
+  "Chiến lược hợp tác (Coopetition): Biến cửa hàng thiết bị an toàn và đội thợ cải tạo từ đối thủ gián tiếp thành đối tác phân phối và lắp đặt minh bạch.";
 
 export const WTP_CHART_DATA: WtpBracketPoint[] = [
   { bracket: "Miễn phí", onlineQrPercent: 31.3, homeVisitPercent: 0 },
@@ -665,76 +902,50 @@ export const WTP_CHART_DATA: WtpBracketPoint[] = [
 ];
 
 export const WTP_FREE_TRIAL_CALLOUT =
-  "46,7% (7/15) người khảo sát muốn trải nghiệm miễn phí — nguồn khách hàng sẵn sàng cho giai đoạn thí điểm.";
-
-// Slide 25, 26, 24, 03: Thí điểm 15 hộ, Lộ trình 6 tháng, 4 kênh & 3 giai đoạn
-export const PILOT_PLAN_HCMC = {
-  headline: "Thí điểm 15 hộ tại TP.HCM để chứng minh giá trị",
-  badges: [
-    { value: "15 hộ", sub: "Miễn phí, tự nguyện" },
-    { value: "1–2 phường", sub: "Địa bàn TP.HCM" },
-    { value: "100%", sub: "Đồng thuận văn bản" },
-  ],
-  details: [
-    {
-      label: "Tiêu chí chọn hộ",
-      content: "Có người ≥60 tuổi đang sinh hoạt tại nhà.",
-    },
-    {
-      label: "Lý do chọn TP.HCM",
-      content:
-        "Chủ động tiếp cận địa bàn gần trường Đại học Văn Lang, dễ dàng bám sát và hỗ trợ thực tế.",
-    },
-    {
-      label: "Quy trình đo lường",
-      content:
-        "Gửi báo cáo mẫu P1–P3 hoàn chỉnh và gọi lại sau 7–14 ngày để đo lường tỷ lệ cải thiện thực.",
-    },
-  ],
-};
+  "46,7% (7/15 câu trả lời — khảo sát thăm dò, n=15) mong muốn trải nghiệm miễn phí trước khi trả phí — cơ sở thực tiễn của chiến dịch 15 hộ thí điểm.";
 
 export const SIX_MONTH_ROADMAP: MonthlyMilestone[] = [
   {
     monthCode: "T1",
     monthTitle: "Tháng 1",
-    slideSummary: "Rà soát bảng kiểm & bảo mật",
+    slideSummary: "Rà soát bảng kiểm & quy trình bảo mật",
     expandedDeliverable:
-      "Chuẩn hóa bảng kiểm 4 khu vực cùng cố vấn Điều dưỡng, hoàn thiện mẫu văn bản đồng thuận theo Nghị định 13/2023/NĐ-CP.",
+      "Chuẩn hóa bảng kiểm 4 khu vực cùng cố vấn Điều dưỡng, hoàn thiện mẫu văn bản Đồng ý có hiểu biết theo Nghị định 13/2023/NĐ-CP.",
   },
   {
     monthCode: "T2",
     monthTitle: "Tháng 2",
-    slideSummary: "Hoàn thiện QR & báo cáo mẫu",
+    slideSummary: "Hoàn thiện công cụ QR & mẫu Bản đồ P1–P3",
     expandedDeliverable:
-      "Đóng gói biểu mẫu số hóa QR 3 phút, hoàn chỉnh giao diện Bản đồ an toàn theo phòng & khung báo cáo P1–P2–P3.",
+      "Đóng gói biểu mẫu số hóa QR 3 phút và giao diện hồ sơ Bản đồ an toàn theo phòng dễ đọc cho cả người lớn tuổi.",
   },
   {
     monthCode: "T3",
     monthTitle: "Tháng 3",
-    slideSummary: "Tuyển và thí điểm 15 hộ",
+    slideSummary: "Tuyển chọn & thí điểm 15 hộ tại TP.HCM",
     expandedDeliverable:
-      "Phối hợp mạng lưới gần trường tuyển chọn 15 hộ gia đình tự nguyện tại 1–2 phường TP.HCM và bàn giao báo cáo miễn phí.",
+      "Triển khai đánh giá miễn phí cho 15 hộ tự nguyện tại khu vực TP.HCM, ưu tiên quanh cơ sở chính ĐH Văn Lang; chốt địa bàn sau khi xác nhận khả năng tiếp cận và nguồn lực thực địa.",
   },
   {
     monthCode: "T4",
     monthTitle: "Tháng 4",
-    slideSummary: "Thu phản hồi & tối ưu lỗi",
+    slideSummary: "Đo lường sau 7–14 ngày & tối ưu quy trình",
     expandedDeliverable:
-      "Gọi lại sau 7–14 ngày đo tỷ lệ thực hiện cải thiện, ghi nhận góp ý từ ông bà & con cháu để tinh chỉnh quy trình.",
+      "Gọi lại ghi nhận tỷ lệ hộ thực hiện cải thiện thực tế, thu thập phản hồi từ ông bà và con cháu để tinh chỉnh.",
   },
   {
     monthCode: "T5",
     monthTitle: "Tháng 5",
-    slideSummary: "Kiểm chứng giá & thu phí",
+    slideSummary: "Hoàn tất pháp nhân & thử nghiệm thu phí",
     expandedDeliverable:
-      "Hoàn tất đăng ký kinh doanh hợp pháp và thử nghiệm thu phí thương mại gói 99.000đ & 199.000đ trên tập khách hàng thật.",
+      "Đăng ký pháp nhân kinh doanh hợp lệ trước khi thương mại hóa Gói Cơ Bản (99.000đ) và Gói Cá Nhân Hóa (199.000đ).",
   },
   {
     monthCode: "T6",
     monthTitle: "Tháng 6",
-    slideSummary: "Tổng kết, quyết định mở rộng",
+    slideSummary: "Nghiệm thu KPI & quyết định mở rộng",
     expandedDeliverable:
-      "Đánh giá toàn diện bộ 3 chỉ số KPI kiểm chứng, hoàn thiện hồ sơ gọi đồng hành và mở rộng quy mô thương mại hóa B2C.",
+      "Đánh giá bộ 3 chỉ số KPI kiểm chứng, tổng kết báo cáo học thuật và mở rộng mạng lưới đối tác tại TP.HCM.",
   },
 ];
 
@@ -743,109 +954,112 @@ export const PILOT_KPI_GAUGES: PilotKpiGauge[] = [
     id: "form-completion",
     targetText: "≥ 80%",
     percentValue: 80,
-    label: "Hộ hoàn thành biểu mẫu đánh giá",
-    meaning: "Chứng minh công cụ QR trực quan, dễ thao tác với gia đình Việt.",
+    label: "Hộ hoàn thành biểu mẫu đánh giá QR",
+    meaning: "Kiểm chứng biểu mẫu 3 phút trực quan, dễ thao tác trên điện thoại.",
   },
   {
     id: "priority-clarity",
     targetText: "≥ 80%",
     percentValue: 80,
-    label: "Hiểu rõ 3 mức ưu tiên P1–P3",
-    meaning: "Chứng minh báo cáo bàn giao mạch lạc, không gây rối chuyên môn.",
+    label: "Gia đình hiểu rõ 3 mức ưu tiên P1–P3",
+    meaning: "Kiểm chứng hồ sơ bàn giao mạch lạc, đã Việt hóa dễ áp dụng.",
   },
   {
     id: "action-conversion",
     targetText: "≥ 60%",
     percentValue: 60,
-    label: "Thực hiện ≥1 cải thiện sau 14 ngày",
-    meaning: "Chỉ số tác động thực tế quan trọng nhất: ngôi nhà thực sự an toàn hơn.",
+    label: "Thực hiện ≥ 1 cải thiện sau 14 ngày",
+    meaning: "Chỉ số tác động thực chất nhất: ngôi nhà thực sự an toàn hơn.",
   },
 ];
 
 export const ACQUISITION_CHANNELS = [
   {
-    title: "Kênh trực tiếp",
-    description: "Người thân, mạng lưới sinh viên Điều dưỡng và người chăm sóc người cao tuổi.",
+    title: "01. Kênh trực tiếp",
+    description:
+      "Mạng lưới người thân, sinh viên Điều dưỡng và người chăm sóc người cao tuổi.",
   },
   {
-    title: "Kênh cộng đồng",
-    description: "CLB người cao tuổi, hội đoàn và tổ dân phố tại địa phương TP.HCM.",
+    title: "02. Kênh cộng đồng địa phương",
+    description:
+      "Câu lạc bộ người cao tuổi, hội đoàn và tổ dân phố tại TP.HCM.",
   },
   {
-    title: "Kênh số hóa",
-    description: "Zalo, mạng xã hội, website truyền thông, tờ rơi và brochure gắn mã QR.",
+    title: "03. Kênh số hóa & QR",
+    description:
+      "Zalo, mạng xã hội, website truyền thông, tờ rơi và ấn phẩm gắn mã QR.",
   },
   {
-    title: "Kênh đối tác",
-    description: "Cửa hàng thiết bị an toàn và đội ngũ thợ cải tạo, sửa chữa nhà ở.",
+    title: "04. Kênh đối tác liên kết",
+    description:
+      "Cửa hàng thiết bị an toàn phòng tắm/chiếu sáng và đội thợ cải tạo nhà.",
   },
 ];
 
 export const CONVERSION_FUNNEL_STEPS = [
-  "1. Tiếp cận",
-  "2. Đăng ký QR",
-  "3. Hoàn thành đánh giá",
-  "4. Thực hiện ≥1 cải thiện",
+  "1. Tiếp cận qua QR / Cộng đồng",
+  "2. Đăng ký đánh giá",
+  "3. Nhận Bản đồ P1–P3 đã duyệt",
+  "4. Thực hiện ≥ 1 cải thiện sau 14 ngày",
 ];
 
 export const THREE_STAGE_MASTER_ROADMAP: StrategicStage[] = [
   {
     horizonBadge: "NGẮN HẠN • 6 THÁNG",
-    title: "Kiểm chứng thực tế",
+    title: "Giai đoạn 1 — Kiểm chứng thực địa",
     bullets: [
-      "Thí điểm 15 hộ gia đình tại TP.HCM.",
-      "Chuẩn hóa bảng kiểm cùng cố vấn.",
-      "Đạt ≥60% hộ cải thiện sau 14 ngày.",
+      "Thí điểm miễn phí 15 hộ gia đình tại TP.HCM.",
+      "Chuẩn hóa bảng kiểm cùng Cố vấn Khoa Điều Dưỡng.",
+      "Đạt mục tiêu ≥ 60% hộ thực hiện cải thiện sau 14 ngày.",
     ],
     expandedVision:
-      "Xây dựng bằng chứng thực địa vững chắc về tính khả thi và hiệu quả thay đổi hành vi an toàn tại hộ gia đình.",
+      "Xây dựng bằng chứng thực tế vững chắc về tính khả thi và sự thay đổi hành vi an toàn trong hộ gia đình đô thị.",
   },
   {
     horizonBadge: "TRUNG HẠN • 1 – 2 NĂM",
-    title: "Thương mại hóa B2C",
+    title: "Giai đoạn 2 — Vận hành B2C tự chủ",
     bullets: [
-      "Đạt điểm hòa vốn 40+ đơn/tháng.",
-      "Mở rộng gói thăm nhà khi đủ pháp lý.",
-      "Kết nối mạng lưới thiết bị an toàn.",
+      "Vượt điểm hòa vốn vận hành (~39–40+ đơn/tháng).",
+      "Triển khai Gói Thăm Nhà 60 Phút khi hoàn tất điều kiện pháp lý.",
+      "Kết nối mạng lưới đối tác thiết bị & lắp đặt minh bạch.",
     ],
     expandedVision:
-      "Vận hành tự chủ tài chính bền vững trên thị trường hộ gia đình đô thị và hoàn thiện chuỗi đối tác cung ứng – lắp đặt minh bạch.",
+      "Tự chủ tài chính bền vững trên phân khúc hộ gia đình nhà phố và chuẩn hóa chuỗi cung ứng vật tư an toàn thẩm mỹ.",
   },
   {
     horizonBadge: "DÀI HẠN • 3 NĂM+",
-    title: "Hệ sinh thái B2B",
+    title: "Giai đoạn 3 — Mở rộng hệ sinh thái B2B",
     bullets: [
-      "Đạt 75+ đơn/tháng, dương lũy kế.",
-      "Hợp tác viện dưỡng lão, cơ sở y tế.",
-      "Chuẩn hóa mô hình tại các đô thị lớn.",
+      "Đạt quy mô 75+ đơn/tháng, thặng dư dương lũy kế (+26,16 triệu).",
+      "Hợp tác đánh giá định kỳ cho viện dưỡng lão, cơ sở chăm sóc.",
+      "Nhân rộng mô hình ra các đô thị lớn trên toàn quốc.",
     ],
     expandedVision:
-      "Trở thành đơn vị tiên phong chuẩn hóa đánh giá môi trường sống an toàn cho người cao tuổi tại Việt Nam cả ở mảng B2C và B2B.",
+      "Trở thành đơn vị tiên phong chuẩn hóa đánh giá môi trường sống an toàn cho người cao tuổi tại Việt Nam.",
   },
 ];
 
-// Slide 23, 27, 28, 30: Mô hình doanh thu, Ngân sách, Tài chính 3 năm & Mời đồng hành
 export const REVENUE_GROWTH_STAGES = [
   {
-    stage: "1",
-    title: "Giai đoạn 1 • Phí dịch vụ B2C",
-    summary: "Thanh toán QR gói 99k / 199k; gói thăm nhà cọc 30%.",
+    stage: "01",
+    title: "Nguồn thu 1 • Phí tư vấn B2C trực tiếp",
+    summary: "Thanh toán QR Gói Cơ Bản (99k) & Gói Cá Nhân Hóa (199k); Gói Thăm Nhà (299k, cọc 30%).",
     detail:
-      "Dòng tiền trực tiếp, thu ngay qua mã QR thanh toán trước khi xử lý báo cáo; cơ chế đặt cọc 30% cho gói thăm nhà giúp khóa lịch nhân sự hiệu quả.",
+      "Dòng tiền tinh gọn thu qua mã QR trước khi xuất báo cáo; cơ chế đặt cọc 30% cho gói khảo sát tận nhà giúp tối ưu lịch trình nhân sự.",
   },
   {
-    stage: "2",
-    title: "Giai đoạn 2 • Hoa hồng thiết bị (5–10%)",
-    summary: "Liên kết cửa hàng thiết bị, đội thi công; công khai 100%.",
+    stage: "02",
+    title: "Nguồn thu 2 • Hoa hồng liên kết thiết bị (5–10% công khai)",
+    summary: "Kết nối cửa hàng thiết bị & thợ thi công ngang giá niêm yết, công khai 100%.",
     detail:
-      "Gia tăng giá trị vòng đời khách hàng mà không đội giá bán lẻ; cam kết công khai 100% tỷ lệ hoa hồng để giữ vững vị thế tư vấn Điều dưỡng trung lập.",
+      "Tăng tính bền vững tài chính mà không đội giá bán lẻ cho hộ gia đình, giữ nguyên tắc tư vấn Điều dưỡng trung lập.",
   },
   {
-    stage: "3",
-    title: "Giai đoạn 3 • Hợp đồng B2B",
-    summary: "Đánh giá định kỳ cho viện dưỡng lão, cơ sở chăm sóc.",
+    stage: "03",
+    title: "Nguồn thu 3 • Hợp đồng đánh giá & đào tạo B2B",
+    summary: "Kiểm toán an toàn không gian định kỳ cho viện dưỡng lão, cơ sở chăm sóc.",
     detail:
-      "Nguồn doanh thu định kỳ quy mô lớn thông qua dịch vụ kiểm toán an toàn không gian và đào tạo phòng ngừa té ngã cho các tổ chức chăm sóc lão khoa.",
+      "Mở rộng quy mô tác động xã hội và tạo nguồn thu định kỳ ổn định ở giai đoạn dài hạn.",
   },
 ];
 
@@ -854,219 +1068,104 @@ export const PILOT_BUDGET_TOTAL_VND = "3.000.000đ";
 export const PILOT_BUDGET_ITEMS: PilotBudgetItem[] = [
   {
     id: "personnel-review",
-    category: "Rà soát & hỗ trợ nhân sự",
+    category: "Rà soát chuyên môn & hỗ trợ nhân sự",
     sharePercent: 42.5,
     amountVnd: 1275000,
     amountFormatted: "1.275.000đ",
-    color: "#2C5545",
   },
   {
     id: "travel-15-homes",
-    category: "Đi lại thăm 15 hộ",
+    category: "Chi phí đi lại khảo sát / hỗ trợ 15 hộ",
     sharePercent: 25.0,
     amountVnd: 750000,
     amountFormatted: "750.000đ",
-    color: "#C86D4B",
   },
   {
     id: "print-qr-collateral",
-    category: "Tờ rơi, brochure, mã QR",
+    category: "In ấn tờ rơi, tài liệu hướng dẫn & thẻ QR",
     sharePercent: 16.7,
     amountVnd: 500000,
     amountFormatted: "500.000đ",
-    color: "#D49A4A",
   },
   {
     id: "contingency",
-    category: "Dự phòng vận hành",
+    category: "Dự phòng vận hành thực địa",
     sharePercent: 15.8,
     amountVnd: 475000,
     amountFormatted: "475.000đ",
-    color: "#7A8680",
   },
 ];
 
 export const UNIT_ECONOMICS = {
-  scenario50Title: "KỊCH BẢN 50 ĐƠN / THÁNG",
   scenario50Revenue: "6,95 triệu / tháng",
-  scenario50Mix: "30 gói 99k + 20 gói 199k (~1,7 đơn/ngày).",
-  breakevenTitle: "ĐIỂM HÒA VỐN LÝ THUYẾT",
+  scenario50Mix: "Cơ cấu 50 đơn/tháng: 30 Gói Cơ Bản (99k) + 20 Gói Cá Nhân Hóa (199k) (~1,7 đơn/ngày).",
   breakevenOrders: "~39 đơn / tháng",
-  breakevenNote: "Định phí giả định 3 tr/tháng; thặng dư +0,9 tr tại 50 đơn.",
+  breakevenNote: "Giả định định phí 3,0 triệu/tháng; tạo thặng dư +0,9 triệu/tháng tại mốc 50 đơn.",
 };
 
 export const THREE_YEAR_PROJECTIONS: FinancialYearProjection[] = [
   {
     yearLabel: "Năm 1",
     ordersPerMonth: 20,
-    ordersLabel: "Năm 1 (20 đơn/th)",
+    ordersLabel: "Năm 1 (20 đơn/tháng)",
     annualRevenueMillion: 35.76,
     netOperatingMillion: -18.84,
-    revenueFormatted: "35,76 tr",
-    netFormatted: "-18,84 tr",
-    note: "Đầu tư năm đầu (gồm 3 tr pilot) & xây nền tảng niềm tin",
+    revenueFormatted: "35,76 triệu",
+    netFormatted: "−18,84 triệu",
+    note: "Giai đoạn đầu tư khởi tạo (gồm 3 triệu thí điểm 15 hộ) & xây dựng niềm tin cộng đồng",
   },
   {
     yearLabel: "Năm 2",
     ordersPerMonth: 50,
-    ordersLabel: "Năm 2 (50 đơn/th)",
+    ordersLabel: "Năm 2 (50 đơn/tháng)",
     annualRevenueMillion: 83.4,
     netOperatingMillion: 10.8,
-    revenueFormatted: "83,40 tr",
-    netFormatted: "+10,80 tr",
-    note: "Vượt điểm hòa vốn (~39 đơn/th), tạo thặng dư vận hành ổn định",
+    revenueFormatted: "83,40 triệu",
+    netFormatted: "+10,80 triệu",
+    note: "Vượt điểm hòa vốn (~39 đơn/tháng), vận hành tự chủ có thặng dư ổn định",
   },
   {
     yearLabel: "Năm 3",
     ordersPerMonth: 75,
-    ordersLabel: "Năm 3 (75 đơn/th)",
+    ordersLabel: "Năm 3 (75 đơn/tháng)",
     annualRevenueMillion: 125.1,
     netOperatingMillion: 34.2,
-    revenueFormatted: "125,10 tr",
-    netFormatted: "+34,20 tr",
-    note: "Tăng trưởng bền vững, đạt dương lũy kế +26,16 triệu đồng",
+    revenueFormatted: "125,10 triệu",
+    netFormatted: "+34,20 triệu",
+    note: "Tăng trưởng bền vững, đạt thặng dư dương lũy kế +26,16 triệu đồng sau 3 năm",
   },
 ];
 
-export const FINANCIAL_CUMULATIVE_BADGE =
-  "Tăng trưởng ổn định • Dương lũy kế +26,16 triệu năm 3";
-
 export const FINANCIAL_UPSIDE_NOTE =
-  "Biên độ tăng trưởng chưa tính vào dự phóng: Gói thăm nhà 299k, hợp đồng B2B và hoa hồng đối tác 5–10%.";
+  "Dự phóng thận trọng trên chỉ tính riêng 2 gói trực tuyến (99.000đ & 199.000đ); chưa cộng biên độ tăng thêm từ Gói Thăm Nhà 299.000đ, hoa hồng liên kết 5–10% và hợp đồng B2B.";
 
 export const FINANCIAL_ASSUMPTION_FOOTNOTE =
-  "Kịch bản giả định với định phí 3 triệu/tháng; thặng dư trước thuế, lương nhóm, phí cố vấn và pháp lý phát sinh.";
+  "Giả định định phí vận hành tinh gọn 3 triệu đồng/tháng; số liệu thặng dư tính trước thuế, thù lao mở rộng, phí cố vấn thương mại và chi phí pháp lý phát sinh.";
 
 export const INVESTOR_CORE_THESES = [
   {
-    number: "1",
-    title: "1. Thị trường thật & Cấp thiết",
-    summary: "69,6% ca té ngã tại nhà; 81,3% gia đình cần hướng dẫn rõ.",
+    number: "01",
+    title: "Nhu cầu thực tế lớn & cấp thiết",
+    summary:
+      "69,6% ca té ngã xảy ra tại nhà (n=539); 81,3% hộ gia đình mong muốn hướng dẫn thiết bị và giá minh bạch (khảo sát thăm dò, n=16).",
   },
   {
-    number: "2",
-    title: "2. Khác biệt chuẩn Điều dưỡng",
-    summary: "Giám sát chuyên môn 100%, ưu tiên P1–P3, pháp lý chặt.",
+    number: "02",
+    title: "Khác biệt bằng chuẩn mực Điều dưỡng trung lập",
+    summary:
+      "100% báo cáo có cố vấn duyệt, phân tầng P1–P2–P3 dễ thực hiện, tuân thủ chặt Luật Khám bệnh chữa bệnh 2023 & Nghị định 13/2023/NĐ-CP.",
   },
   {
-    number: "3",
-    title: "3. Rủi ro thấp, dễ nhân rộng",
-    summary: "Thí điểm 15 hộ với 3 triệu đồng; hòa vốn chỉ 39 đơn/tháng.",
+    number: "03",
+    title: "Vốn mồi siêu tinh gọn, dễ nhân rộng qua QR",
+    summary:
+      "Khởi động thí điểm 15 hộ chỉ với 3.000.000đ; điểm hòa vốn thấp (~39 đơn/tháng) nhờ số hóa quy trình thu thập đầu vào.",
   },
 ];
 
 export const PARTNER_INVITATION_GROUPS = [
-  "Quỹ ươm tạo",
-  "Cố vấn Điều dưỡng",
-  "Đối tác thiết bị an toàn",
-];
-
-// Slide 29: Đội ngũ & Quản trị chất lượng
-export const CIEN_TEAM_MEMBERS: TeamMember[] = [
-  {
-    code: "01",
-    department: "ĐIỀU PHỐI",
-    fullName: "Nguyễn Ngọc Thanh Mụi",
-    slideRole: "Quản lý tiến độ, đối tác.",
-    expandedResponsibility:
-      "Điều phối tổng thể lộ trình thực thi T1–T6, quản trị nguồn lực thí điểm 15 hộ gia đình và thiết lập mạng lưới đối tác thiết bị an toàn.",
-  },
-  {
-    code: "02",
-    department: "CHUYÊN MÔN",
-    fullName: "Lê Mỹ Duyên",
-    slideRole: "Bảng câu hỏi và bảng kiểm.",
-    expandedResponsibility:
-      "Biên soạn, chuẩn hóa bộ câu hỏi sàng lọc CDC STEADI và bảng kiểm đánh giá 4 khu vực sống phối hợp trực tiếp cùng Cố vấn Điều dưỡng.",
-  },
-  {
-    code: "03",
-    department: "TRUYỀN THÔNG",
-    fullName: "Phạm Ngọc Bảo Châu",
-    slideRole: "Khảo sát và kết nối cộng đồng.",
-    expandedResponsibility:
-      "Phụ trách khảo sát nhu cầu hộ gia đình, truyền thông giáo dục phòng ngừa té ngã trên Zalo/MXH và kết nối CLB Người cao tuổi địa phương.",
-  },
-  {
-    code: "04",
-    department: "CÔNG NGHỆ",
-    fullName: "Trần Thị Hải Vân",
-    slideRole: "QR, biểu mẫu và dữ liệu.",
-    expandedResponsibility:
-      "Thiết kế hệ thống mã QR thông minh, vận hành biểu mẫu số hóa theo phòng và quản trị bảo mật dữ liệu khách hàng theo Nghị định 13/2023.",
-  },
-];
-
-export const QUALITY_CONTROL_COMMITMENTS = [
-  "100% có đồng thuận trước khảo sát",
-  "Cố vấn duyệt báo cáo trước khi gửi",
-  "Bảo mật thông tin khách hàng",
-];
-
-
-// Vòng 2 Editorial Redesign: Bộ 7 câu hỏi thường gặp (FAQ) chuyên sâu cho Gia đình & Đối tác
-export interface EditorialFaqItem {
-  id: string;
-  number: string;
-  question: string;
-  answer: string;
-}
-
-export const EDITORIAL_FAQ_ITEMS: EditorialFaqItem[] = [
-  {
-    id: "aesthetic-no-hospital",
-    number: "01",
-    question:
-      "Việc lắp tay vịn hay xử lý chống trượt có phải đục phá tường gạch và làm ngôi nhà trông giống bệnh viện không?",
-    answer:
-      "Hoàn toàn không cần đục phá kết cấu phòng. Gia An ưu tiên các giải pháp can thiệp tinh gọn và giàu tính thẩm mỹ: thanh điểm tựa inox mờ hoặc phối vân gỗ ấm thay cho inox y tế sáng lạnh, đèn ngủ cảm ứng ánh sáng vàng dịu (2700K) giấu gọn dưới gầm giường, và thảm thoát nước hoặc băng tăng ma sát tiệp màu gạch lát. Mục tiêu của chúng tôi là để ông bà bước đi vững vàng trong một không gian vẫn giữ nguyên hơi ấm thân thuộc của gia đình.",
-  },
-  {
-    id: "elder-psychology",
-    number: "02",
-    question:
-      "Cha mẹ lớn tuổi thường ngại thay đổi và sợ cảm giác 'mình đã già yếu' — Gia An tiếp cận thế nào để ông bà vui vẻ đồng thuận?",
-    answer:
-      "Đây là rào cản tâm lý rất thật mà 18,8% hộ gia đình trong khảo sát của chúng tôi gặp phải. Thay vì áp đặt dưới danh nghĩa 'phòng tai nạn cho người già', báo cáo P1–P2–P3 của Gia An giải thích theo hướng nâng cấp sự tiện nghi và tôn trọng thói quen sẵn có: giữ nguyên chiếc ghế ông hay ngồi, chỉ mở rộng lối đi thông thoáng tối thiểu 90cm và đưa kệ trà, kính lão, bình nước ấm về đúng tầm tay tự nhiên để ông bà tự chủ sinh hoạt mà không cần nhờ vả con cháu.",
-  },
-  {
-    id: "timeline-process",
-    number: "03",
-    question:
-      "Từ lúc gửi thông tin khảo sát đến khi nhận Bản đồ an toàn P1–P2–P3 và hoàn thiện cải tạo mất bao lâu?",
-    answer:
-      "Bước điền biểu mẫu trực tuyến kèm ảnh chụp 4 khu vực qua mã QR chỉ mất khoảng 3 phút. Sau khi tiếp nhận, hồ sơ được đối chiếu bảng kiểm và trình Cố vấn chuyên môn Điều dưỡng rà soát 100% trước khi bàn giao trong vòng 24–48 giờ. Các hạng mục ưu tiên cấp thiết (P1) thường có thể lắp đặt xong chỉ trong một buổi cuối tuần; sau 7–14 ngày, nhóm sẽ chủ động gọi lại kiểm tra mức độ phù hợp thực tế.",
-  },
-  {
-    id: "cost-breakdown",
-    number: "04",
-    question:
-      "Ngoài phí tư vấn (99.000đ – 299.000đ), ngân sách thực tế để mua sắm thiết bị cải tạo từng phòng khoảng bao nhiêu?",
-    answer:
-      "Gia An thiết kế lộ trình khớp với khả năng tài chính thực tế của từng hộ. Nhiều hạng mục P3 (sắp xếp lại chiều cao kệ bếp, tủ đầu giường, dọn thoáng lối đi) có chi phí 0đ. Với các hạng mục P1 và P2 cần vật tư, ngân sách tham khảo rất vừa phải và minh bạch: nẹp gọn dây điện hoặc thảm bám sàn từ 35.000đ – 220.000đ, bộ đèn cảm ứng dẫn hướng ban đêm khoảng 150.000đ – 270.000đ, và thanh tay vịn chịu lực chuẩn trong nhà tắm từ 280.000đ – 450.000đ.",
-  },
-  {
-    id: "clinical-standard-boundary",
-    number: "05",
-    question:
-      "Hệ thống P1–P2–P3 dựa trên tiêu chuẩn chuyên môn nào và khác gì với việc khám chữa bệnh y khoa?",
-    answer:
-      "Quy trình đánh giá của Gia An kết hợp bộ câu hỏi sàng lọc nguy cơ té ngã CDC STEADI (Hoa Kỳ), bằng chứng y học thực chứng Cochrane (2023) và sự giám sát trực tiếp của Cố vấn Khoa Điều Dưỡng – Trường Đại học Văn Lang. Tuy nhiên, Gia An tuân thủ nghiêm Luật Khám bệnh, chữa bệnh 2023: P1–P2–P3 là thứ tự ưu tiên cải tạo không gian sống, không phải phân loại cấp cứu hay chẩn đoán bệnh lý. Khi phát hiện dấu hiệu cờ đỏ (ngất, chấn thương đầu, yếu liệt, té tái diễn), chúng tôi hướng dẫn gia đình đưa người cao tuổi đi khám chuyên khoa ngay.",
-  },
-  {
-    id: "neutrality-and-warranty",
-    number: "06",
-    question:
-      "Gia An có trực tiếp bán thiết bị không, và việc lắp đặt hay bảo trì sau đó được hỗ trợ ra sao?",
-    answer:
-      "Để giữ vị thế tư vấn Điều dưỡng khách quan, Gia An không ép buộc khách hàng mua thiết bị của bất kỳ hãng nào. Trong hồ sơ bàn giao, gia đình nhận thông số kỹ thuật chuẩn và khoảng giá thị trường minh bạch để tự mua hoặc nhờ mạng lưới đơn vị thi công liên kết lắp đặt ngang giá niêm yết (mọi khoản hoa hồng liên kết 5–10% đều được công khai 100%). Cuộc gọi đồng hành sau 7–14 ngày giúp rà soát lại độ chắc chắn, chiều cao lắp đặt và bảo dưỡng định kỳ.",
-  },
-  {
-    id: "pilot-and-partnership",
-    number: "07",
-    question:
-      "Làm thế nào để đăng ký 1 trong 15 suất thí điểm miễn phí tại TP.HCM hoặc kết nối hợp tác cùng dự án?",
-    answer:
-      "Chương trình thí điểm miễn phí dành cho 15 hộ gia đình tự nguyện tại TP.HCM (ưu tiên các phường lân cận Trường Đại học Văn Lang) có người thân từ 60 tuổi trở lên đang sinh hoạt tại nhà và đồng thuận bảo mật dữ liệu theo Nghị định 13/2023/NĐ-CP. Quý gia đình, cũng như các Quỹ ươm tạo, Cố vấn Điều dưỡng và Đối tác thiết bị/thi công có thể để lại thông tin ngay tại biểu mẫu cuối trang để nhóm CIEN liên hệ trực tiếp.",
-  },
+  "Quỹ ươm tạo & Khởi nghiệp xã hội",
+  "Cố vấn chuyên môn Điều dưỡng / Lão khoa",
+  "Đối tác thiết bị an toàn & Đội thi công minh bạch",
+  "Câu lạc bộ Người cao tuổi / Cơ sở chăm sóc B2B",
 ];

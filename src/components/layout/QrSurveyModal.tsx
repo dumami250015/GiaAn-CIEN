@@ -5,6 +5,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowUpRight, X } from "lucide-react";
 import { SITE_CONFIG } from "@/data/cien-project-data";
 import { useProjectActions } from "./ActionContext";
+import { Button } from "@/components/ui/Button";
 
 export function QrSurveyModal() {
   const { isSurveyQrOpen, setSurveyQrOpen } = useProjectActions();
@@ -12,54 +13,58 @@ export function QrSurveyModal() {
   return (
     <Dialog.Root open={isSurveyQrOpen} onOpenChange={setSurveyQrOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-bg-footer/70 backdrop-blur-sm" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-line-hair bg-bg-canvas p-7 sm:p-9 focus:outline-none">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-bg-footer/72 backdrop-blur-xs" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-lg)] border border-line-hair bg-bg-canvas p-6 sm:p-8 shadow-[var(--shadow-editorial)] focus:outline-none">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-medium uppercase tracking-[0.18em] text-ink-muted">
+              <p className="type-label font-medium uppercase tracking-[0.14em] text-ink-muted">
                 Biểu mẫu khảo sát 4 khu vực
               </p>
-              <Dialog.Title className="mt-2 font-serif-editorial text-2xl font-normal text-ink-primary">
-                Khảo sát không gian sống trong 3 phút
+              <Dialog.Title className="mt-1.5 font-serif-editorial type-h3 text-ink-primary">
+                Gửi hiện trạng ngôi nhà trong 3 phút
               </Dialog.Title>
-              <Dialog.Description className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                Quét mã QR chính thức của nhóm CIEN hoặc mở trực tiếp biểu mẫu
-                nếu bạn đang sử dụng điện thoại.
+              <Dialog.Description className="mt-1.5 type-ui text-ink-secondary">
+                Quét mã QR của nhóm CIEN hoặc bấm mở trực tiếp nếu bạn đang xem
+                trên điện thoại.
               </Dialog.Description>
             </div>
             <Dialog.Close
-              aria-label="Đóng"
-              className="p-1 text-ink-muted transition-colors hover:text-ink-primary cursor-pointer"
+              aria-label="Đóng hộp thoại khảo sát"
+              className="inline-flex min-h-11 min-w-11 -mr-2 -mt-2 items-center justify-center rounded-[var(--radius-sm)] text-ink-muted transition-colors hover:bg-bg-subtle/70 hover:text-ink-primary cursor-pointer"
             >
-              <X className="h-5 w-5" strokeWidth={1.5} />
+              <X className="h-5 w-5" strokeWidth={1.6} />
             </Dialog.Close>
           </div>
 
-          <div className="my-6 flex flex-col items-center border-y border-line-hair py-6">
+          <div className="my-5 flex flex-col items-center border-y border-line-hair py-5">
             <img
               src="/images/original/cien-survey-qr.jpg"
-              alt="Mã QR biểu mẫu khảo sát thực tế dự án GIA AN - Nhóm CIEN"
-              width={232}
-              height={232}
-              className="h-52 w-52 bg-bg-elevated object-contain p-2.5"
+              alt="Mã QR biểu mẫu khảo sát thực tế 4 khu vực dự án GIA AN — Nhóm CIEN"
+              width={216}
+              height={216}
+              loading="lazy"
+              decoding="async"
+              className="h-48 w-48 rounded-[var(--radius-md)] border border-line-hair bg-white object-contain p-2"
             />
-            <p className="mt-3 text-center text-xs text-ink-muted">
-              Ghi nhận thực trạng Nhà tắm, Cầu thang, Bếp & Lối đi, Phòng ngủ
+            <p className="mt-3 text-center type-label text-ink-muted">
+              Khảo sát Nhà tắm, Cầu thang, Bếp & Lối đi, Phòng ngủ
             </p>
           </div>
 
           <div className="space-y-3">
-            <a
+            <Button
+              variant="primary"
               href={SITE_CONFIG.surveyFormUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-primary px-5 py-3.5 text-sm font-medium text-bg-canvas transition-colors hover:bg-brand-primary-hover"
+              className="w-full"
             >
-              <span>Điền biểu mẫu trực tiếp trên thiết bị này</span>
-              <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
-            </a>
-            <p className="text-center text-xs leading-relaxed text-ink-muted">
-              Thông tin được đồng thuận & bảo mật theo Nghị định 13/2023/NĐ-CP.
+              <span>Mở biểu mẫu trực tiếp trên điện thoại</span>
+              <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} />
+            </Button>
+            <p className="text-center type-label text-ink-muted">
+              Dữ liệu được bảo mật theo quy trình Đồng ý có hiểu biết (Nghị định
+              13/2023/NĐ-CP).
             </p>
           </div>
         </Dialog.Content>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Newsreader } from "next/font/google";
+import { Be_Vietnam_Pro, Lora } from "next/font/google";
 import { SITE_CONFIG } from "@/data/cien-project-data";
 import "./globals.css";
 
@@ -10,12 +10,11 @@ const beVietnamPro = Be_Vietnam_Pro({
   display: "swap",
 });
 
-const newsreader = Newsreader({
+const lora = Lora({
   subsets: ["latin", "vietnamese"],
-  weight: "variable",
+  weight: ["400", "500"],
   style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-newsreader",
+  variable: "--font-lora",
   display: "swap",
 });
 
@@ -24,18 +23,18 @@ const siteUrl = SITE_CONFIG.defaultSiteUrl;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title:
-    "GIA AN — Mái Ấm Bình Yên | Thiết Kế Môi Trường Sống An Toàn Tại Nhà Cho Người Cao Tuổi",
+    "GIA AN — Mái Ấm Bình Yên | Tư Vấn Nhà Ở An Toàn Cho Người Cao Tuổi TP.HCM",
   description:
-    "Tư vấn đánh giá và lập Bản đồ an toàn theo phòng & Thứ tự ưu tiên P1–P2–P3 chuẩn Điều dưỡng cho người cao tuổi (Nhóm CIEN – Khoa Điều Dưỡng, ĐH Văn Lang). Giám sát chuyên môn 100%, giữ trọn thẩm mỹ mái ấm.",
+    "Dịch vụ tư vấn cải tạo nhà phố an toàn, phòng ngừa té ngã cho người cao tuổi 60+ tại TP.HCM (Nhóm CIEN — Khoa Điều Dưỡng, ĐH Văn Lang). Đăng ký thí điểm miễn phí 15 hộ gia đình.",
   keywords: [
     "GIA AN",
     "Mái Ấm Bình Yên",
     "Nhóm CIEN",
     "Khoa Điều Dưỡng Đại học Văn Lang",
     "phòng ngừa té ngã người cao tuổi",
-    "thiết kế nhà an toàn cho người già",
+    "cải tạo nhà an toàn cho người già",
     "bản đồ an toàn P1 P2 P3",
-    "CDC STEADI Việt Nam",
+    "thí điểm miễn phí 15 hộ TP.HCM",
   ],
   alternates: {
     canonical: "/",
@@ -46,24 +45,24 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName: "GIA AN — Mái Ấm Bình Yên (Nhóm CIEN • ĐH Văn Lang)",
     title:
-      "GIA AN — Gìn giữ sự tự chủ tuổi già từ chính mái nhà quen thuộc",
+      "GIA AN — Giữ trọn sự tự chủ của cha mẹ ngay trong mái nhà quen thuộc",
     description:
-      "69,6% ca té ngã ở người cao tuổi xảy ra ngay tại nhà. Khám phá Bản đồ an toàn theo phòng & Thứ tự ưu tiên P1–P2–P3 chuẩn Điều dưỡng.",
+      "69,6% ca té ngã tuổi già xảy ra ngay tại nhà. Đăng ký 1 trong 15 suất thí điểm nhận Bản đồ an toàn P1–P2–P3 hoàn toàn miễn phí tại TP.HCM.",
     images: [
       {
         url: "/og-gia-an-zalo-share.jpg",
         width: 1200,
         height: 630,
-        alt: "GIA AN — Giải Pháp Thiết Kế Môi Trường Sống An Toàn Tại Nhà Cho Người Cao Tuổi",
+        alt: "GIA AN — Tư vấn không gian sống an toàn tại nhà cho người cao tuổi (Nhóm CIEN, Khoa Điều Dưỡng ĐH Văn Lang)",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title:
-      "GIA AN — Mái Ấm Bình Yên | An Toàn Không Gian Sống Cho Người Cao Tuổi",
+      "GIA AN — Mái Ấm Bình Yên | Không Gian Sống An Toàn Cho Người Cao Tuổi",
     description:
-      "Bản đồ an toàn theo phòng & Thứ tự ưu tiên P1–P2–P3 chuẩn Điều dưỡng — Nhóm CIEN (Khoa Điều Dưỡng, ĐH Văn Lang).",
+      "Đăng ký thí điểm miễn phí 15 hộ tại TP.HCM — Bản đồ an toàn theo phòng P1–P2–P3 (Nhóm CIEN, Khoa Điều Dưỡng ĐH Văn Lang).",
     images: ["/og-gia-an-zalo-share.jpg"],
   },
 };
@@ -76,9 +75,9 @@ export default function RootLayout({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Project",
-    name: "GIA AN — Giải Pháp Thiết Kế Môi Trường Sống An Toàn Tại Nhà Cho Người Cao Tuổi",
+    name: "GIA AN — Mái Ấm Bình Yên",
     description:
-      "Dịch vụ tư vấn đánh giá và lập bản đồ ưu tiên P1–P2–P3 cải thiện môi trường sống an toàn tại nhà cho người cao tuổi dưới sự giám sát 100% của cố vấn Điều dưỡng.",
+      "Dịch vụ tư vấn đánh giá và lập Bản đồ ưu tiên P1–P2–P3 cải thiện không gian sống an toàn tại nhà cho người cao tuổi tại TP.HCM, khởi xướng bởi Nhóm CIEN — Khoa Điều Dưỡng, Trường Đại học Văn Lang.",
     url: siteUrl,
     location: {
       "@type": "Place",
@@ -91,11 +90,7 @@ export default function RootLayout({
   };
 
   return (
-    <html
-      lang="vi"
-      data-text-scale="normal"
-      className={`${beVietnamPro.variable} ${newsreader.variable}`}
-    >
+    <html lang="vi" className={`${beVietnamPro.variable} ${lora.variable}`}>
       <body className="min-h-screen bg-bg-canvas text-ink-primary antialiased selection:bg-brand-primary/15 selection:text-brand-primary">
         <script
           type="application/ld+json"

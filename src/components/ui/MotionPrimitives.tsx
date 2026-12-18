@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 export const CALM_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -10,44 +9,73 @@ interface RevealProps {
   children: React.ReactNode;
   className?: string;
   delay?: number;
-  yOffset?: number;
 }
 
-export function Reveal({
-  children,
-  className,
-  delay = 0,
-  yOffset = 14,
-}: RevealProps) {
-  const prefersReduced = useReducedMotion();
-  const [isSenior, setIsSenior] = useState(false);
+export function Reveal({ children, className, delay = 0 }: RevealProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    const check = () =>
-      setIsSenior(
-        document.documentElement.getAttribute("data-text-scale") === "senior"
-      );
-    check();
-    const observer = new MutationObserver(check);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-text-scale"],
-    });
-    return () => observer.disconnect();
+    const el = ref.current;
+    if (!el || typeof window === "undefined") return;
+
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReduced) {
+      setPending(false);
+      return;
+    }
+
+    const rect = el.getBoundingClientRect();
+    // Already visible or scrolled past (e.g. jump-scroll via navbar hash) -> reveal immediately
+    if (rect.top < window.innerHeight * 0.94) {
+      setPending(false);
+      return;
+    }
+
+    setPending(true);
+
+    const revealNow = () => setPending(false);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (
+            entry.isIntersecting ||
+            entry.boundingClientRect.top < window.innerHeight
+          ) {
+            revealNow();
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { threshold: 0.01, rootMargin: "0px 0px -32px 0px" }
+    );
+
+    observer.observe(el);
+    window.addEventListener("hashchange", revealNow, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("hashchange", revealNow);
+    };
   }, []);
 
-  const skipSlide = prefersReduced || isSenior;
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: skipSlide ? 0 : yOffset }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: skipSlide ? 0.2 : 0.5, delay, ease: CALM_EASE }}
-      className={className}
+    <div
+      ref={ref}
+      data-reveal-pending={pending ? "true" : "false"}
+      style={
+        delay > 0 && !pending
+          ? { transitionDelay: `${Math.round(delay * 1000)}ms` }
+          : undefined
+      }
+      className={cn("reveal-item", className)}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -59,6 +87,10 @@ interface AnimatedCounterProps {
   className?: string;
 }
 
+/**
+ * Always renders the real target figure in initial DOM / SSR HTML (zero "0,0%" bug).
+ * Smoothly counts up when entering the viewport on client unless reduced-motion is enabled.
+ */
 export function AnimatedCounter({
   target,
   decimals = 1,
@@ -67,35 +99,62 @@ export function AnimatedCounter({
   className,
 }: AnimatedCounterProps) {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const inView = useInView(ref, { once: true, amount: 0.3 });
-  const prefersReduced = useReducedMotion();
-  const [displayVal, setDisplayVal] = useState(prefersReduced ? target : 0);
+  const hasAnimatedRef = useRef(false);
+  const [displayVal, setDisplayVal] = useState<number>(target);
 
   useEffect(() => {
-    if (!inView) return;
+    const el = ref.current;
+    if (!el || typeof window === "undefined" || hasAnimatedRef.current) return;
+
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
     if (prefersReduced) {
       setDisplayVal(target);
       return;
     }
 
-    let startTimestamp: number | null = null;
-    const durationMs = 1100;
+    let frameId = 0;
 
-    const step = (timestamp: number) => {
-      if (!startTimestamp) startTimestamp = timestamp;
-      const progress = Math.min((timestamp - startTimestamp) / durationMs, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplayVal(target * eased);
-      if (progress < 1) {
-        window.requestAnimationFrame(step);
-      } else {
-        setDisplayVal(target);
-      }
+    const runCount = () => {
+      if (hasAnimatedRef.current) return;
+      hasAnimatedRef.current = true;
+      const startVal = target * 0.35;
+      const durationMs = 780;
+      let startTs: number | null = null;
+
+      const tick = (ts: number) => {
+        if (startTs === null) startTs = ts;
+        const progress = Math.min((ts - startTs) / durationMs, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = startVal + (target - startVal) * eased;
+        setDisplayVal(progress < 1 ? current : target);
+        if (progress < 1) {
+          frameId = window.requestAnimationFrame(tick);
+        }
+      };
+
+      frameId = window.requestAnimationFrame(tick);
     };
 
-    const frame = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(frame);
-  }, [inView, target, prefersReduced]);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          observer.disconnect();
+          runCount();
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      if (frameId) window.cancelAnimationFrame(frameId);
+      setDisplayVal(target);
+    };
+  }, [target]);
 
   const formatted = displayVal.toFixed(decimals).replace(".", ",");
 
@@ -105,54 +164,5 @@ export function AnimatedCounter({
       {formatted}
       {suffix}
     </span>
-  );
-}
-
-interface SectionHeadingProps {
-  eyebrow?: string;
-  title: string;
-  description?: string;
-  dark?: boolean;
-  className?: string;
-}
-
-export function SectionHeading({
-  eyebrow,
-  title,
-  description,
-  dark = false,
-  className,
-}: SectionHeadingProps) {
-  return (
-    <Reveal className={cn("max-w-3xl text-left", className)}>
-      {eyebrow && (
-        <p
-          className={cn(
-            "mb-3.5 text-xs font-medium uppercase tracking-[0.18em]",
-            dark ? "text-bg-canvas/60" : "text-ink-muted"
-          )}
-        >
-          {eyebrow}
-        </p>
-      )}
-      <h2
-        className={cn(
-          "font-serif-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-normal leading-[1.16] tracking-[-0.015em]",
-          dark ? "text-bg-canvas" : "text-ink-primary"
-        )}
-      >
-        {title}
-      </h2>
-      {description && (
-        <p
-          className={cn(
-            "mt-5 max-w-[60ch] text-base sm:text-[17px] leading-[1.75]",
-            dark ? "text-bg-canvas/78" : "text-ink-secondary"
-          )}
-        >
-          {description}
-        </p>
-      )}
-    </Reveal>
   );
 }

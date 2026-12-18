@@ -1,26 +1,37 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
-import { useSeniorTextScale } from "@/hooks/useSeniorTextScale";
-import { CALM_EASE } from "@/components/ui/MotionPrimitives";
 import { BrandWordmark } from "./BrandWordmark";
 import { useProjectActions } from "./ActionContext";
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { label: "Thực trạng", href: "#thuc-trang" },
-  { label: "Giải pháp", href: "#giai-phap" },
-  { label: "Quy trình", href: "#quy-trinh" },
-  { label: "FAQ", href: "#hoi-dap" },
-  { label: "Hồ sơ minh bạch", href: "#ho-so-minh-bach" },
+  { id: "khu-vuc-nguy-co", label: "4 khu vực nguy cơ", href: "#khu-vuc-nguy-co" },
+  { id: "quy-trinh", label: "Quy trình", href: "#quy-trinh" },
+  { id: "ban-nhan-duoc-gi", label: "Hồ sơ mẫu", href: "#ban-nhan-duoc-gi" },
+  { id: "bang-gia", label: "Chi phí", href: "#bang-gia" },
+  { id: "hoi-dap", label: "Hỏi đáp", href: "#hoi-dap" },
+];
+
+const SCROLLSPY_IDS = [
+  "thuc-trang",
+  "khu-vuc-nguy-co",
+  "quy-trinh",
+  "ban-nhan-duoc-gi",
+  "bang-gia",
+  "uy-tin-phap-ly",
+  "hoi-dap",
+  "dang-ky-thi-diem",
 ];
 
 export function Navbar() {
-  const { isSeniorScale, toggleSeniorScale } = useSeniorTextScale();
-  const { setSurveyQrOpen, navigateToForm } = useProjectActions();
+  const { scrollToPilotForm } = useProjectActions();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isCompact, setIsCompact] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeId, setActiveId] = useState<string>("");
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -30,134 +41,180 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  useEffect(() => {
+    let ticking = false;
+
+    const updateScrollState = () => {
+      const scrollY = window.scrollY;
+      setIsCompact(scrollY > 36);
+
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const ratio =
+        docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
+      setScrollProgress(ratio);
+
+      // Determine active section via viewport offset
+      let current = "";
+      const probeY = scrollY + 160;
+      for (const id of SCROLLSPY_IDS) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= probeY) {
+          current = id;
+        }
+      }
+      // Map adjacent sections cleanly onto the 5 primary nav links
+      if (current === "thuc-trang") current = "khu-vuc-nguy-co";
+      if (current === "uy-tin-phap-ly") current = "hoi-dap";
+      setActiveId(current);
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateScrollState);
+        ticking = true;
+      }
+    };
+
+    updateScrollState();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-line-hair bg-bg-canvas/92 backdrop-blur-md">
-      <div className="editorial-container flex h-20 items-center justify-between gap-4">
-        {/* Pure Typographic Brand Wordmark */}
+    <header
+      className={cn(
+        "site-header sticky top-0 z-40 w-full border-b border-line-hair bg-bg-canvas/95 backdrop-blur-md",
+        isCompact ? "py-2" : "py-3.5"
+      )}
+    >
+      <div className="editorial-container flex items-center justify-between gap-3">
         <a
           href="#top"
-          className="shrink-0 focus:outline-none transition-opacity duration-200 hover:opacity-80"
+          aria-label="GIA AN — Mái Ấm Bình Yên (Về đầu trang)"
+          className="shrink-0 transition-opacity duration-200 hover:opacity-85"
         >
           <BrandWordmark />
         </a>
 
-        {/* Minimalist 5-Chapter Navigation */}
+        {/* Desktop 5-Link Scrollspy Navigation */}
         <nav
           aria-label="Điều hướng chính"
-          className="hidden lg:flex items-center gap-8 xl:gap-10"
+          className="hidden lg:flex items-center gap-7 xl:gap-9"
         >
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="relative py-1 whitespace-nowrap text-[14.5px] font-normal text-ink-secondary transition-colors duration-200 hover:text-ink-primary after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-ink-primary after:transition-transform after:duration-300 hover:after:scale-x-100"
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((item) => {
+            const isActive = activeId === item.id;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "location" : undefined}
+                className={cn(
+                  "relative inline-flex min-h-11 items-center whitespace-nowrap type-ui transition-colors duration-200",
+                  isActive
+                    ? "font-medium text-brand-primary"
+                    : "font-normal text-ink-secondary hover:text-ink-primary"
+                )}
+              >
+                <span>{item.label}</span>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-x-0 bottom-1.5 h-[1.5px] origin-left bg-brand-primary transition-transform duration-250",
+                    isActive ? "scale-x-100" : "scale-x-0"
+                  )}
+                />
+              </a>
+            );
+          })}
         </nav>
 
-        {/* Right Controls: Subtle A+ Text Toggle + Single Primary CTA */}
-        <div className="flex shrink-0 items-center gap-5">
-          <button
-            type="button"
-            onClick={toggleSeniorScale}
-            title="Chế độ chữ lớn dễ đọc cho Ông Bà"
-            aria-pressed={isSeniorScale}
-            className={cn(
-              "text-xs font-medium uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap",
-              isSeniorScale
-                ? "text-brand-primary underline underline-offset-4"
-                : "text-ink-muted hover:text-ink-primary"
-            )}
+        {/* Always-Visible Primary CTA + Mobile Menu Trigger (Fits 360px cleanly, >= 44x44px) */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <Button
+            variant="primary"
+            onClick={() => scrollToPilotForm()}
+            className="px-3.5 sm:px-5 py-2 text-[0.8125rem] sm:text-[0.9375rem]"
           >
-            {isSeniorScale ? "Cỡ chữ A+" : "A+"}
-          </button>
+            <span className="sm:hidden">Đăng ký</span>
+            <span className="hidden sm:inline">Đăng ký thí điểm miễn phí</span>
+          </Button>
 
           <button
             type="button"
-            onClick={() =>
-              navigateToForm("family", "Đăng ký 15 hộ thí điểm miễn phí TP.HCM")
-            }
-            className="hidden sm:inline-flex items-center whitespace-nowrap rounded-full bg-brand-primary px-5 py-2.5 text-sm font-medium text-bg-canvas transition-colors duration-300 hover:bg-brand-primary-hover cursor-pointer"
-          >
-            Đăng ký tư vấn
-          </button>
-
-          {/* Bare Mobile Hamburger (No Box Wrapper) */}
-          <button
-            type="button"
-            aria-label={mobileMenuOpen ? "Đóng menu" : "Mở menu"}
+            aria-label={mobileMenuOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
             aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="inline-flex lg:hidden items-center justify-center p-1.5 text-ink-primary cursor-pointer"
+            className="inline-flex lg:hidden min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-ink-primary transition-colors hover:bg-bg-subtle/70 cursor-pointer"
           >
             {mobileMenuOpen ? (
-              <X className="h-6 w-6" strokeWidth={1.5} />
+              <X className="h-6 w-6" strokeWidth={1.6} />
             ) : (
-              <Menu className="h-6 w-6" strokeWidth={1.5} />
+              <Menu className="h-6 w-6" strokeWidth={1.6} />
             )}
           </button>
         </div>
       </div>
 
-      {/* Seamless Hairline Mobile Drawer */}
-      <AnimatePresence initial={false}>
-        {mobileMenuOpen && (
-          <motion.div
-            key="mobile-drawer"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.26, ease: CALM_EASE }}
-            className="lg:hidden overflow-hidden border-t border-line-hair bg-bg-canvas"
-          >
-            <div className="editorial-container py-6">
-              <nav className="divide-y divide-line-hair">
-                {NAV_LINKS.map((item, idx) => (
+      {/* Mobile Navigation Drawer (CSS-driven, instantaneous & reliable) */}
+      {mobileMenuOpen ? (
+        <div
+          id="mobile-nav-drawer"
+          className="nav-drawer-enter lg:hidden border-t border-line-hair bg-bg-canvas mt-2"
+        >
+          <div className="editorial-container py-4">
+            <nav aria-label="Điều hướng di động" className="divide-y divide-line-hair">
+              {NAV_LINKS.map((item, idx) => {
+                const isActive = activeId === item.id;
+                return (
                   <a
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-baseline justify-between py-3.5 text-base text-ink-primary"
+                    className={cn(
+                      "flex min-h-12 items-center justify-between py-2.5 type-body",
+                      isActive
+                        ? "font-medium text-brand-primary"
+                        : "text-ink-primary"
+                    )}
                   >
                     <span>{item.label}</span>
-                    <span className="font-serif-editorial text-xs italic text-ink-muted tabular-nums">
-                      0{idx + 2}
+                    <span className="type-label text-ink-muted tabular-nums">
+                      0{idx + 1}
                     </span>
                   </a>
-                ))}
-              </nav>
+                );
+              })}
 
-              <div className="mt-6 flex flex-col gap-3 border-t border-line-hair pt-5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    navigateToForm(
-                      "family",
-                      "Đăng ký 15 hộ thí điểm miễn phí TP.HCM"
-                    );
-                  }}
-                  className="w-full rounded-full bg-brand-primary px-5 py-3 text-sm font-medium text-bg-canvas cursor-pointer"
-                >
-                  Đăng ký tư vấn & Thí điểm 15 hộ
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setSurveyQrOpen(true);
-                  }}
-                  className="w-full py-2 text-center text-sm font-medium text-ink-secondary underline underline-offset-4 cursor-pointer"
-                >
-                  Mở biểu mẫu khảo sát trực tuyến (3 phút)
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <a
+                href="/doi-tac"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex min-h-12 items-center justify-between py-2.5 type-ui text-ink-secondary"
+              >
+                <span>Hồ sơ Đối tác & Nhà đầu tư</span>
+                <span className="type-label text-brand-primary">/doi-tac →</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Ultra-thin 2px Reading Progress Bar at Bottom Edge */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-transparent overflow-hidden"
+      >
+        <div
+          className="h-full w-full origin-left bg-brand-accent"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
+      </div>
     </header>
   );
 }
